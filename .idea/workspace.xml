@@ -4,45 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="04f3cee3-cc32-4e9d-8bf4-661b2832c4fc" name="Changes" comment="aaaaab1">
-      <change afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/util/helper/LevelRendererGeckoLibAccess.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.gradle/file-system.probe" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/file-system.probe" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/animation/Animation.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/animation/Animation.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/animation/AnimationController.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/animation/AnimationController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/animation/AnimationProcessor.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/animation/AnimationProcessor.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/animation/EasingType.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/animation/EasingType.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/animation/keyframe/AnimationPoint.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/animation/keyframe/AnimationPoint.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/animation/keyframe/BoneAnimationQueue.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/animation/keyframe/BoneAnimationQueue.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/cache/GeckoLibCache.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/cache/GeckoLibCache.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/cache/texture/AnimatableTexture.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/cache/texture/AnimatableTexture.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/cache/texture/AutoGlowingTexture.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/cache/texture/AutoGlowingTexture.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/constant/dataticket/SerializableDataTicket.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/constant/dataticket/SerializableDataTicket.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/loading/json/raw/Bone.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/loading/json/raw/Bone.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/loading/json/raw/Cube.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/loading/json/raw/Cube.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/loading/json/typeadapter/KeyFramesAdapter.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/loading/json/typeadapter/KeyFramesAdapter.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/loading/math/MolangQueries.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/loading/math/MolangQueries.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/model/GeoModel.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/model/GeoModel.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/network/packet/SingletonAnimTriggerPacket.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/network/packet/SingletonAnimTriggerPacket.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/network/packet/StopTriggeredSingletonAnimPacket.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/network/packet/StopTriggeredSingletonAnimPacket.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/renderer/GeoArmorRenderer.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/renderer/GeoArmorRenderer.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/renderer/GeoBlockRenderer.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/renderer/GeoBlockRenderer.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/renderer/GeoEntityRenderer.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/renderer/GeoEntityRenderer.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/renderer/GeoObjectRenderer.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/renderer/GeoObjectRenderer.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/renderer/GeoRenderer.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/renderer/GeoRenderer.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/renderer/GeoReplacedEntityRenderer.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/renderer/GeoReplacedEntityRenderer.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/renderer/layer/AutoGlowingGeoLayer.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/renderer/layer/AutoGlowingGeoLayer.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/renderer/layer/ItemArmorGeoLayer.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/renderer/layer/ItemArmorGeoLayer.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/renderer/specialty/DynamicGeoBlockRenderer.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/renderer/specialty/DynamicGeoBlockRenderer.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/renderer/specialty/DynamicGeoEntityRenderer.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/renderer/specialty/DynamicGeoEntityRenderer.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/renderer/specialty/DynamicGeoItemRenderer.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/renderer/specialty/DynamicGeoItemRenderer.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/util/Color.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/util/Color.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/util/RenderUtil.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/util/RenderUtil.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/mixins/client/LevelRendererMixin.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/mixins/client/LevelRendererMixin.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/mixins/common/AbstractContainerMenuMixin.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/mixins/common/AbstractContainerMenuMixin.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/gradle.properties" beforeDir="false" afterPath="$PROJECT_DIR$/gradle.properties" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/neoforge/build/resources/main/META-INF/neoforge.mods.toml" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/build/resources/main/META-INF/neoforge.mods.toml" afterDir="false" />
-    </list>
+    <list default="true" id="04f3cee3-cc32-4e9d-8bf4-661b2832c4fc" name="Changes" comment="iplements geckolib 4.9.4" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -578,7 +540,15 @@
       <option name="project" value="LOCAL" />
       <updated>1794326480712</updated>
     </task>
-    <option name="localTasksCounter" value="32" />
+    <task id="LOCAL-00032" summary="iplements geckolib 4.9.4">
+      <option name="closed" value="true" />
+      <created>1795671310180</created>
+      <option name="number" value="00032" />
+      <option name="presentableId" value="LOCAL-00032" />
+      <option name="project" value="LOCAL" />
+      <updated>1795671310181</updated>
+    </task>
+    <option name="localTasksCounter" value="33" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -599,7 +569,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Merge remote-tracking branch 'origin/Dev/4.X' into Dev/4.X&#10;&#10;# Conflicts:&#10;#&#9;.gradle/8.14/checksums/checksums.lock&#10;#&#9;.gradle/8.14/checksums/md5-checksums.bin&#10;#&#9;.gradle/8.14/checksums/sha1-checksums.bin&#10;#&#9;.gradle/8.14/executionHistory/executionHistory.bin&#10;#&#9;.gradle/8.14/executionHistory/executionHistory.lock&#10;#&#9;.gradle/8.14/fileHashes/fileHashes.bin&#10;#&#9;.gradle/8.14/fileHashes/fileHashes.lock&#10;#&#9;.gradle/8.14/fileHashes/resourceHashesCache.bin&#10;#&#9;.gradle/buildOutputCleanup/buildOutputCleanup.lock&#10;#&#9;.gradle/buildOutputCleanup/outputFiles.bin&#10;#&#9;.gradle/file-system.probe&#10;#&#9;.idea/workspace.xml&#10;#&#9;build/reports/problems/problems-report.html" />
     <MESSAGE value="core" />
     <MESSAGE value="fuck microslop" />
     <MESSAGE value="back to &quot;athena&quot; &quot;modid&quot;" />
@@ -624,6 +593,7 @@
     <MESSAGE value="aaaaa" />
     <MESSAGE value="aaaaab" />
     <MESSAGE value="aaaaab1" />
-    <option name="LAST_COMMIT_MESSAGE" value="aaaaab1" />
+    <MESSAGE value="iplements geckolib 4.9.4" />
+    <option name="LAST_COMMIT_MESSAGE" value="iplements geckolib 4.9.4" />
   </component>
 </project>
