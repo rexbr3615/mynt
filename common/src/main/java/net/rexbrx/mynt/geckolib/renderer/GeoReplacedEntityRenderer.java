@@ -194,18 +194,10 @@ public class GeoReplacedEntityRenderer<E extends Entity, T extends GeoAnimatable
 	 */
 	@Override
 	public void actuallyRender(PoseStack poseStack, T animatable, BakedGeoModel model, @Nullable RenderType renderType, MultiBufferSource bufferSource,
-							   @Nullable VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int colour) {
+	                           @Nullable VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int colour) {
 		poseStack.pushPose();
 
 		LivingEntity livingEntity = this.currentEntity instanceof LivingEntity entity ? entity : null;
-
-		if (this.currentEntity instanceof Mob mob && !isReRender) {
-			Entity leashHolder = mob.getLeashHolder();
-
-			if (leashHolder != null)
-				renderLeash(mob, partialTick, poseStack, bufferSource, leashHolder);
-		}
-
 		boolean shouldSit = this.currentEntity.isPassenger() && (this.currentEntity.getVehicle() != null);
 		float lerpBodyRot = livingEntity == null ? 0 : Mth.rotLerp(partialTick, livingEntity.yBodyRotO, livingEntity.yBodyRot);
 		float lerpHeadRot = livingEntity == null ? 0 : Mth.rotLerp(partialTick, livingEntity.yHeadRotO, livingEntity.yHeadRot);
@@ -304,24 +296,6 @@ public class GeoReplacedEntityRenderer<E extends Entity, T extends GeoAnimatable
 	@Override
 	public void renderFinal(PoseStack poseStack, T animatable, BakedGeoModel model, MultiBufferSource bufferSource, @Nullable VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay, int colour) {
 		super.render(this.currentEntity, 0, partialTick, poseStack, bufferSource, packedLight);
-
-		if (this.currentEntity instanceof Mob mob) {
-			Entity leashHolder = mob.getLeashHolder();
-
-			if (leashHolder != null)
-				renderLeash(mob, partialTick, poseStack, bufferSource, leashHolder);
-		}
-	}
-
-	/**
-	 * Called after rendering the model to buffer. Post-render modifications should be performed here
-	 * <p>
-	 * {@link PoseStack} transformations will be unused and lost once this method ends
-	 */
-	@Override
-	public void postRender(PoseStack poseStack, T animatable, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int colour) {
-		if (!isReRender)
-			super.render(this.currentEntity, 0, partialTick, poseStack, bufferSource, packedLight);
 	}
 
 	/**
@@ -339,23 +313,27 @@ public class GeoReplacedEntityRenderer<E extends Entity, T extends GeoAnimatable
 	 */
 	@Override
 	public void renderRecursively(PoseStack poseStack, T animatable, GeoBone bone, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight,
-								  int packedOverlay, int colour) {
+	                              int packedOverlay, int colour) {
 		poseStack.pushPose();
-		RenderUtil.translateMatrixToBone(poseStack, bone);
-		RenderUtil.translateToPivotPoint(poseStack, bone);
-		RenderUtil.rotateMatrixAroundBone(poseStack, bone);
-		RenderUtil.scaleMatrixForBone(poseStack, bone);
 
 		if (bone.isTrackingMatrices()) {
+			RenderUtil.translateMatrixToBone(poseStack, bone);
+			RenderUtil.translateToPivotPoint(poseStack, bone);
+			RenderUtil.rotateMatrixAroundBone(poseStack, bone);
+			RenderUtil.scaleMatrixForBone(poseStack, bone);
+
 			Matrix4f poseState = new Matrix4f(poseStack.last().pose());
 			Matrix4f localMatrix = RenderUtil.invertAndMultiplyMatrices(poseState, this.entityRenderTranslations);
 
 			bone.setModelSpaceMatrix(RenderUtil.invertAndMultiplyMatrices(poseState, this.modelRenderTranslations));
 			bone.setLocalSpaceMatrix(RenderUtil.translateMatrix(localMatrix, getRenderOffset(this.currentEntity, 1).toVector3f()));
 			bone.setWorldSpaceMatrix(RenderUtil.translateMatrix(new Matrix4f(localMatrix), this.currentEntity.position().toVector3f()));
-		}
 
-		RenderUtil.translateAwayFromPivotPoint(poseStack, bone);
+			RenderUtil.translateAwayFromPivotPoint(poseStack, bone);
+		}
+		else {
+			RenderUtil.prepMatrixForBone(poseStack, bone);
+		}
 
 		buffer = checkAndRefreshBuffer(isReRender, buffer, bufferSource, renderType);
 
@@ -375,7 +353,7 @@ public class GeoReplacedEntityRenderer<E extends Entity, T extends GeoAnimatable
 	 */
 	@Deprecated(forRemoval = true)
 	protected void applyRotations(T animatable, PoseStack poseStack, float ageInTicks, float rotationYaw,
-								  float partialTick) {
+	                              float partialTick) {
 		applyRotations(animatable, poseStack, ageInTicks, rotationYaw, partialTick, 1);
 	}
 
@@ -383,7 +361,7 @@ public class GeoReplacedEntityRenderer<E extends Entity, T extends GeoAnimatable
 	 * Applies rotation transformations to the renderer prior to render time to account for various entity states
 	 */
 	protected void applyRotations(T animatable, PoseStack poseStack, float ageInTicks, float rotationYaw,
-								  float partialTick, float nativeScale) {
+	                              float partialTick, float nativeScale) {
 		if (isShaking(animatable))
 			rotationYaw += (float)(Math.cos(this.currentEntity.tickCount * 3.25d) * Math.PI * 0.4d);
 
@@ -502,7 +480,7 @@ public class GeoReplacedEntityRenderer<E extends Entity, T extends GeoAnimatable
 	 * It's a like-for-like from {@link EntityRenderer#renderLeash} that had to be duplicated here for flexible usage
 	 */
 	public <H extends Entity, M extends Mob> void renderLeash(M mob, float partialTick, PoseStack poseStack,
-															  MultiBufferSource bufferSource, H leashHolder) {
+	                                                          MultiBufferSource bufferSource, H leashHolder) {
 		double lerpBodyAngle = (Mth.lerp(partialTick, mob.yBodyRotO, mob.yBodyRot) * Mth.DEG_TO_RAD) + Mth.HALF_PI;
 		Vec3 leashOffset = mob.getLeashOffset(partialTick);
 		double xAngleOffset = Math.cos(lerpBodyAngle) * leashOffset.z + Math.sin(lerpBodyAngle) * leashOffset.x;
@@ -549,8 +527,8 @@ public class GeoReplacedEntityRenderer<E extends Entity, T extends GeoAnimatable
 	 * It's a like-for-like from {@link EntityRenderer#renderLeash} that had to be duplicated here for flexible usage
 	 */
 	private static void renderLeashPiece(VertexConsumer buffer, Matrix4f positionMatrix, float xDif, float yDif,
-										 float zDif, int entityBlockLight, int holderBlockLight, int entitySkyLight,
-										 int holderSkyLight, float width, float yOffset, float xOffset, float zOffset, int segment, boolean isLeashKnot) {
+	                                     float zDif, int entityBlockLight, int holderBlockLight, int entitySkyLight,
+	                                     int holderSkyLight, float width, float yOffset, float xOffset, float zOffset, int segment, boolean isLeashKnot) {
 		float piecePosPercent = segment / 24f;
 		int lerpBlockLight = (int)Mth.lerp(piecePosPercent, entityBlockLight, holderBlockLight);
 		int lerpSkyLight = (int)Mth.lerp(piecePosPercent, entitySkyLight, holderSkyLight);

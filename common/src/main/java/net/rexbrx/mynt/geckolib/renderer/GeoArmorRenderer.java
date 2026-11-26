@@ -78,17 +78,17 @@ public class GeoArmorRenderer<T extends Item & GeoItem> extends HumanoidModel im
 	protected float netHeadYaw;
 	protected float headPitch;
 
-    /**
-     * Creates a new defaulted renderer instance, using the item's registered id as the file name for its assets
-     */
-    public <I extends T> GeoArmorRenderer(I armorItem) {
-        this(new DefaultedGeoModel<>(BuiltInRegistries.ITEM.getKey(armorItem)) {
-            @Override
-            protected String subtype() {
-                return "armor";
-            }
-        });
-    }
+	/**
+	 * Creates a new defaulted renderer instance, using the item's registered id as the file name for its assets
+	 */
+	public <I extends T> GeoArmorRenderer(I armorItem) {
+		this(new DefaultedGeoModel<>(BuiltInRegistries.ITEM.getKey(armorItem)) {
+			@Override
+			protected String subtype() {
+				return "armor";
+			}
+		});
+	}
 
 	public GeoArmorRenderer(GeoModel<T> model) {
 		super(Minecraft.getInstance().getEntityModels().bakeLayer(ModelLayers.PLAYER_INNER_ARMOR));
@@ -310,8 +310,8 @@ public class GeoArmorRenderer<T extends Item & GeoItem> extends HumanoidModel im
 	 */
 	@Override
 	public void preRender(PoseStack poseStack, T animatable, BakedGeoModel model, @Nullable MultiBufferSource bufferSource,
-						  @Nullable VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight,
-						  int packedOverlay, int colour) {
+	                      @Nullable VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight,
+	                      int packedOverlay, int colour) {
 		this.entityRenderTranslations = new Matrix4f(poseStack.last().pose());
 
 		applyBaseModel(this.baseModel);
@@ -327,10 +327,10 @@ public class GeoArmorRenderer<T extends Item & GeoItem> extends HumanoidModel im
 	@Override
 	@ApiStatus.Internal
 	public void renderToBuffer(PoseStack poseStack, @Nullable VertexConsumer buffer, int packedLight,
-							   int packedOverlay, int colour) {
+	                           int packedOverlay, int colour) {
 		if (this.currentEntity == null) {
-            GeckoLibConstants.LOGGER.error("A mod is attempting to render GeckoLib armor ({}) without using GeoRenderProvider! " +
-										   "IClientItemExtensions is not supported for GeckoLib!", getClass());
+			GeckoLibConstants.LOGGER.error("A mod is attempting to render GeckoLib armor ({}) without using GeoRenderProvider! " +
+					"IClientItemExtensions is not supported for GeckoLib!", getClass());
 
 			return;
 		}
@@ -338,7 +338,7 @@ public class GeoArmorRenderer<T extends Item & GeoItem> extends HumanoidModel im
 		Minecraft mc = Minecraft.getInstance();
 		MultiBufferSource bufferSource =  mc.levelRenderer.renderBuffers.bufferSource();
 
-		if (mc.levelRenderer.shouldShowEntityOutlines() && mc.shouldEntityAppearGlowing(this.currentEntity))
+		if (RenderUtil.isRenderingInWorld() && mc.levelRenderer.shouldShowEntityOutlines() && mc.shouldEntityAppearGlowing(this.currentEntity))
 			bufferSource =  mc.levelRenderer.renderBuffers.outlineBufferSource();
 
 		float partialTick = mc.getTimer().getGameTimeDeltaPartialTick(true);
@@ -358,8 +358,8 @@ public class GeoArmorRenderer<T extends Item & GeoItem> extends HumanoidModel im
 	 */
 	@Override
 	public void actuallyRender(PoseStack poseStack, T animatable, BakedGeoModel model, @Nullable RenderType renderType,
-							   MultiBufferSource bufferSource, @Nullable VertexConsumer buffer, boolean isReRender, float partialTick,
-							   int packedLight, int packedOverlay, int colour) {
+	                           MultiBufferSource bufferSource, @Nullable VertexConsumer buffer, boolean isReRender, float partialTick,
+	                           int packedLight, int packedOverlay, int colour) {
 		poseStack.pushPose();
 		poseStack.translate(0, 24 / 16f, 0);
 		poseStack.scale(-1, -1, 1);
@@ -417,7 +417,7 @@ public class GeoArmorRenderer<T extends Item & GeoItem> extends HumanoidModel im
 	 */
 	@Override
 	public void renderRecursively(PoseStack poseStack, T animatable, GeoBone bone, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight,
-								  int packedOverlay, int colour) {
+	                              int packedOverlay, int colour) {
 		if (bone.isTrackingMatrices()) {
 			Matrix4f poseState = new Matrix4f(poseStack.last().pose());
 
@@ -488,7 +488,7 @@ public class GeoArmorRenderer<T extends Item & GeoItem> extends HumanoidModel im
 	 * @param headPitch The entity's X rotation
 	 */
 	public void prepForRender(Entity entity, ItemStack stack, EquipmentSlot slot, HumanoidModel<?> baseModel, MultiBufferSource bufferSource,
-							  float partialTick, float limbSwing, float limbSwingAmount, float netHeadYaw, float headPitch) {
+	                          float partialTick, float limbSwing, float limbSwingAmount, float netHeadYaw, float headPitch) {
 		this.baseModel = baseModel;
 		this.currentEntity = entity;
 		this.currentStack = stack;
@@ -594,6 +594,7 @@ public class GeoArmorRenderer<T extends Item & GeoItem> extends HumanoidModel im
 			ModelPart headPart = baseModel.head;
 
 			RenderUtil.matchModelPartRot(headPart, this.head);
+			RenderUtil.matchModelPartScale(headPart, this.head);
 			this.head.updatePosition(headPart.x, -headPart.y, headPart.z);
 		}
 
@@ -601,6 +602,7 @@ public class GeoArmorRenderer<T extends Item & GeoItem> extends HumanoidModel im
 			ModelPart bodyPart = baseModel.body;
 
 			RenderUtil.matchModelPartRot(bodyPart, this.body);
+			RenderUtil.matchModelPartScale(bodyPart, this.body);
 			this.body.updatePosition(bodyPart.x, -bodyPart.y, bodyPart.z);
 		}
 
@@ -608,6 +610,7 @@ public class GeoArmorRenderer<T extends Item & GeoItem> extends HumanoidModel im
 			ModelPart rightArmPart = baseModel.rightArm;
 
 			RenderUtil.matchModelPartRot(rightArmPart, this.rightArm);
+			RenderUtil.matchModelPartScale(rightArmPart, this.rightArm);
 			this.rightArm.updatePosition(rightArmPart.x + 5, 2 - rightArmPart.y, rightArmPart.z);
 		}
 
@@ -615,6 +618,7 @@ public class GeoArmorRenderer<T extends Item & GeoItem> extends HumanoidModel im
 			ModelPart leftArmPart = baseModel.leftArm;
 
 			RenderUtil.matchModelPartRot(leftArmPart, this.leftArm);
+			RenderUtil.matchModelPartScale(leftArmPart, this.leftArm);
 			this.leftArm.updatePosition(leftArmPart.x - 5f, 2f - leftArmPart.y, leftArmPart.z);
 		}
 
@@ -622,10 +626,12 @@ public class GeoArmorRenderer<T extends Item & GeoItem> extends HumanoidModel im
 			ModelPart rightLegPart = baseModel.rightLeg;
 
 			RenderUtil.matchModelPartRot(rightLegPart, this.rightLeg);
+			RenderUtil.matchModelPartScale(rightLegPart, this.rightLeg);
 			this.rightLeg.updatePosition(rightLegPart.x + 2, 12 - rightLegPart.y, rightLegPart.z);
 
 			if (this.rightBoot != null) {
 				RenderUtil.matchModelPartRot(rightLegPart, this.rightBoot);
+				RenderUtil.matchModelPartScale(rightLegPart, this.rightBoot);
 				this.rightBoot.updatePosition(rightLegPart.x + 2, 12 - rightLegPart.y, rightLegPart.z);
 			}
 		}
@@ -634,10 +640,12 @@ public class GeoArmorRenderer<T extends Item & GeoItem> extends HumanoidModel im
 			ModelPart leftLegPart = baseModel.leftLeg;
 
 			RenderUtil.matchModelPartRot(leftLegPart, this.leftLeg);
+			RenderUtil.matchModelPartScale(leftLegPart, this.leftLeg);
 			this.leftLeg.updatePosition(leftLegPart.x - 2, 12 - leftLegPart.y, leftLegPart.z);
 
 			if (this.leftBoot != null) {
 				RenderUtil.matchModelPartRot(leftLegPart, this.leftBoot);
+				RenderUtil.matchModelPartScale(leftLegPart, this.leftBoot);
 				this.leftBoot.updatePosition(leftLegPart.x - 2, 12 - leftLegPart.y, leftLegPart.z);
 			}
 		}

@@ -2,6 +2,7 @@ package net.rexbrx.mynt.geckolib.renderer.specialty;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import it.unimi.dsi.fastutil.ints.IntIntImmutablePair;
 import it.unimi.dsi.fastutil.ints.IntIntPair;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -28,6 +29,7 @@ import java.util.Map;
  * and consider whether the benefits are worth the cost for your needs.
  */
 public abstract class DynamicGeoBlockRenderer<T extends BlockEntity & GeoAnimatable> extends GeoBlockRenderer<T> {
+	protected static final IntIntPair NO_SIZE = IntIntImmutablePair.of(0, 0);
 	protected static Map<ResourceLocation, IntIntPair> TEXTURE_DIMENSIONS_CACHE = new Object2ObjectOpenHashMap<>();
 
 	protected ResourceLocation textureOverride = null;
@@ -72,7 +74,7 @@ public abstract class DynamicGeoBlockRenderer<T extends BlockEntity & GeoAnimata
 	 * @return Whether the renderer should skip rendering the {@link GeoCube cubes} of the given GeoBone or not
 	 */
 	protected boolean boneRenderOverride(PoseStack poseStack, GeoBone bone, MultiBufferSource bufferSource, VertexConsumer buffer,
-										 float partialTick, int packedLight, int packedOverlay, int colour) {
+	                                     float partialTick, int packedLight, int packedOverlay, int colour) {
 		return false;
 	}
 
@@ -82,12 +84,13 @@ public abstract class DynamicGeoBlockRenderer<T extends BlockEntity & GeoAnimata
 	@Override
 	public void renderRecursively(PoseStack poseStack, T animatable, GeoBone bone, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int colour) {
 		poseStack.pushPose();
-		RenderUtil.translateMatrixToBone(poseStack, bone);
-		RenderUtil.translateToPivotPoint(poseStack, bone);
-		RenderUtil.rotateMatrixAroundBone(poseStack, bone);
-		RenderUtil.scaleMatrixForBone(poseStack, bone);
 
 		if (bone.isTrackingMatrices()) {
+			RenderUtil.translateMatrixToBone(poseStack, bone);
+			RenderUtil.translateToPivotPoint(poseStack, bone);
+			RenderUtil.rotateMatrixAroundBone(poseStack, bone);
+			RenderUtil.scaleMatrixForBone(poseStack, bone);
+
 			Matrix4f poseState = new Matrix4f(poseStack.last().pose());
 			Matrix4f localMatrix = RenderUtil.invertAndMultiplyMatrices(poseState, this.blockRenderTranslations);
 			Matrix4f worldState = new Matrix4f(localMatrix);
@@ -95,16 +98,19 @@ public abstract class DynamicGeoBlockRenderer<T extends BlockEntity & GeoAnimata
 
 			bone.setModelSpaceMatrix(RenderUtil.invertAndMultiplyMatrices(poseState, this.modelRenderTranslations));
 			bone.setLocalSpaceMatrix(localMatrix);
-			bone.setWorldSpaceMatrix(worldState.translate(new Vector3f(pos.getX(), pos.getY(), pos.getZ())));
-		}
+			bone.setWorldSpaceMatrix(worldState.translateLocal(new Vector3f(pos.getX(), pos.getY(), pos.getZ())));
 
-		RenderUtil.translateAwayFromPivotPoint(poseStack, bone);
+			RenderUtil.translateAwayFromPivotPoint(poseStack, bone);
+		}
+		else {
+			RenderUtil.prepMatrixForBone(poseStack, bone);
+		}
 
 		this.textureOverride = getTextureOverrideForBone(bone, this.animatable, partialTick);
 		ResourceLocation texture = this.textureOverride == null ? getTextureLocation(this.animatable) : this.textureOverride;
 		RenderType renderTypeOverride = getRenderTypeOverrideForBone(bone, this.animatable, texture, bufferSource, partialTick);
 
-		if (texture != null && renderTypeOverride == null)
+		if (this.textureOverride != null && renderTypeOverride == null)
 			renderTypeOverride = getRenderType(this.animatable, texture, bufferSource, partialTick);
 
 		if (renderTypeOverride != null)
@@ -145,7 +151,7 @@ public abstract class DynamicGeoBlockRenderer<T extends BlockEntity & GeoAnimata
 	 */
 	@Override
 	public void createVerticesOfQuad(GeoQuad quad, Matrix4f poseState, Vector3f normal, VertexConsumer buffer,
-									 int packedLight, int packedOverlay, int colour) {
+	                                 int packedLight, int packedOverlay, int colour) {
 		if (this.textureOverride == null) {
 			super.createVerticesOfQuad(quad, poseState, normal, buffer, packedLight, packedOverlay,
 					colour);
@@ -156,19 +162,21 @@ public abstract class DynamicGeoBlockRenderer<T extends BlockEntity & GeoAnimata
 		IntIntPair boneTextureSize = computeTextureSize(this.textureOverride);
 		IntIntPair blockTextureSize = computeTextureSize(getTextureLocation(this.animatable));
 
-		if (boneTextureSize == null || blockTextureSize == null) {
+		if (boneTextureSize == NO_SIZE || blockTextureSize == NO_SIZE) {
 			super.createVerticesOfQuad(quad, poseState, normal, buffer, packedLight, packedOverlay,
 					colour);
 
 			return;
 		}
 
+		final Vector3f vertexPos = new Vector3f();
+
 		for (GeoVertex vertex : quad.vertices()) {
-			Vector4f vector4f = poseState.transform(new Vector4f(vertex.position().x(), vertex.position().y(), vertex.position().z(), 1.0f));
+			poseState.transformPosition(vertex.position(), vertexPos);
 			float texU = (vertex.texU() * blockTextureSize.firstInt()) / boneTextureSize.firstInt();
 			float texV = (vertex.texV() * blockTextureSize.secondInt()) / boneTextureSize.secondInt();
 
-			buffer.addVertex(vector4f.x(), vector4f.y(), vector4f.z(), colour, texU, texV,
+			buffer.addVertex(vertexPos.x(), vertexPos.y(), vertexPos.z(), colour, texU, texV,
 					packedOverlay, packedLight, normal.x(), normal.y(), normal.z());
 		}
 	}
@@ -181,6 +189,10 @@ public abstract class DynamicGeoBlockRenderer<T extends BlockEntity & GeoAnimata
 	 * This is inefficient however, and should only be used where required
 	 */
 	protected IntIntPair computeTextureSize(ResourceLocation texture) {
-		return TEXTURE_DIMENSIONS_CACHE.computeIfAbsent(texture, RenderUtil::getTextureDimensions);
+		return TEXTURE_DIMENSIONS_CACHE.computeIfAbsent(texture, id -> {
+			final IntIntPair dimensions = RenderUtil.getTextureDimensions(id);
+
+			return dimensions == null ? NO_SIZE : dimensions;
+		});
 	}
 }

@@ -14,6 +14,7 @@ import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -21,6 +22,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
+import net.rexbrx.mynt.geckolib.cache.object.GeoQuad;
+import net.rexbrx.mynt.geckolib.util.helper.LevelRendererGeckoLibAccess;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -34,10 +37,18 @@ import net.rexbrx.mynt.geckolib.model.GeoModel;
 import net.rexbrx.mynt.geckolib.renderer.GeoRenderer;
 import net.rexbrx.mynt.geckolib.renderer.GeoReplacedEntityRenderer;
 
+import java.io.InputStream;
+import com.mojang.blaze3d.vertex.VertexSorting;
+import com.mojang.blaze3d.systems.RenderSystem;
+
 /**
  * Helper class for various methods and functions useful while rendering
  */
 public final class RenderUtil {
+	public static boolean isRenderingInWorld() {
+		return Minecraft.getInstance().levelRenderer instanceof LevelRendererGeckoLibAccess access && access.geckolib$isRenderingInWorld();
+	}
+
 	public static void translateMatrixToBone(PoseStack poseStack, GeoBone bone) {
 		poseStack.translate(-bone.getPosX() / 16f, bone.getPosY() / 16f, bone.getPosZ() / 16f);
 	}
@@ -47,11 +58,9 @@ public final class RenderUtil {
 	}
 
 	public static void rotateMatrixAroundCube(PoseStack poseStack, GeoCube cube) {
-		Vec3 rotation = cube.rotation();
+		final Vec3 rotation = cube.rotation();
 
-		poseStack.mulPose(new Quaternionf().rotationXYZ(0, 0, (float)rotation.z()));
-		poseStack.mulPose(new Quaternionf().rotationXYZ(0, (float)rotation.y(), 0));
-		poseStack.mulPose(new Quaternionf().rotationXYZ((float)rotation.x(), 0, 0));
+		optionalRotateZYX(poseStack, rotation.z(), rotation.y(), rotation.x());
 	}
 
 	public static void scaleMatrixForBone(PoseStack poseStack, GeoBone bone) {
@@ -84,25 +93,30 @@ public final class RenderUtil {
 
 	public static void prepMatrixForBone(PoseStack poseStack, GeoBone bone) {
 		translateMatrixToBone(poseStack, bone);
+
+		if (bone.getRotX() == 0 && bone.getRotY() == 0 && bone.getRotZ() == 0 &&
+				bone.getScaleX() == 1 && bone.getScaleY() == 1 && bone.getScaleZ() == 1)
+			return;
+
 		translateToPivotPoint(poseStack, bone);
 		rotateMatrixAroundBone(poseStack, bone);
 		scaleMatrixForBone(poseStack, bone);
 		translateAwayFromPivotPoint(poseStack, bone);
 	}
-	
+
 	public static Matrix4f invertAndMultiplyMatrices(Matrix4f baseMatrix, Matrix4f inputMatrix) {
 		inputMatrix = new Matrix4f(inputMatrix);
-		
+
 		inputMatrix.invert();
 		inputMatrix.mul(baseMatrix);
 
 		return inputMatrix;
 	}
-	
+
 	/**
-     * Translates the provided {@link PoseStack} to face towards the given {@link Entity}'s rotation
+	 * Translates the provided {@link PoseStack} to face towards the given {@link Entity}'s rotation
 	 * <p>
-     * Usually used for rotating projectiles towards their trajectory, in an {@link GeoRenderer#preRender} override
+	 * Usually used for rotating projectiles towards their trajectory, in an {@link GeoRenderer#preRender} override
 	 */
 	public static void faceRotation(PoseStack poseStack, Entity animatable, float partialTick) {
 		poseStack.mulPose(Axis.YP.rotationDegrees(Mth.lerp(partialTick, animatable.yRotO, animatable.getYRot()) - 90));
@@ -115,9 +129,9 @@ public final class RenderUtil {
 	 * This is specifically implemented to act as a translation of an x/y/z coordinate triplet to a render matrix
 	 */
 	public static Matrix4f translateMatrix(Matrix4f matrix, Vector3f vector) {
-		return matrix.add(new Matrix4f().m30(vector.x).m31(vector.y).m32(vector.z));
+		return matrix.translateLocal(vector);
 	}
-	
+
 	/**
 	 * Gets the actual dimensions of a texture resource from a given path
 	 * <p>
@@ -127,36 +141,46 @@ public final class RenderUtil {
 	 * @return The dimensions (width x height) of the texture, or null if unable to find or read the file
 	 */
 	@Nullable
-	public static IntIntPair getTextureDimensions(ResourceLocation texture) {
+	public static IntIntPair getTextureDimensions(@Nullable ResourceLocation texture) {
 		if (texture == null)
 			return null;
 
-		AbstractTexture originalTexture = null;
-		Minecraft mc = Minecraft.getInstance();
+		final Minecraft mc = Minecraft.getInstance();
+		final AbstractTexture originalTexture;
+		final NativeImage image;
 
 		try {
 			originalTexture = mc.submit(() -> mc.getTextureManager().getTexture(texture)).get();
-		}
-		catch (Exception e) {
-			GeckoLibConstants.LOGGER.warn("Failed to load image for id {}", texture);
-			e.printStackTrace();
-		}
 
-		if (originalTexture == null)
+			if (originalTexture instanceof DynamicTexture dynamicTexture) {
+				image = dynamicTexture.getPixels();
+
+				if (image == null)
+					return null;
+			}
+			else {
+				final Resource resource = mc.getResourceManager().getResource(texture).orElse(null);
+
+				if (resource == null)
+					return null;
+
+				try (InputStream stream = resource.open()) {
+					image = NativeImage.read(stream);
+				}
+			}
+		}
+		catch (Exception ex) {
+			GeckoLibConstants.LOGGER.warn("Failed to load image for id {}", texture, ex);
+
 			return null;
-
-		NativeImage image = null;
-
-		try {
-			image = originalTexture instanceof DynamicTexture dynamicTexture ? dynamicTexture.getPixels()
-					: NativeImage.read(mc.getResourceManager().getResource(texture).get().open());
-		}
-		catch (Exception e) {
-			GeckoLibConstants.LOGGER.error("Failed to read image for id {}", texture);
-			e.printStackTrace();
 		}
 
-		return image == null ? null : IntIntImmutablePair.of(image.getWidth(), image.getHeight());
+		final IntIntPair dimensions = IntIntImmutablePair.of(image.getWidth(), image.getHeight());
+
+		if (!(originalTexture instanceof DynamicTexture))
+			image.close();
+
+		return dimensions;
 	}
 
 	public static double getCurrentSystemTick() {
@@ -218,20 +242,42 @@ public final class RenderUtil {
 	}
 
 	/**
+	 * Scale a {@link GeoBone} to match a provided {@link ModelPart}'s scale
+	 * <p>
+	 * Usually used for items or armor rendering to match the scale of other non-geo model parts
+	 */
+	public static void matchModelPartScale(ModelPart from, GeoBone to) {
+		to.updateScale(from.xScale, from.yScale, from.zScale);
+	}
+
+	/**
 	 * If a {@link GeoCube} is a 2d plane the {@link net.rexbrx.mynt.geckolib.cache.object.GeoQuad Quad's}
 	 * normal is inverted in an intersecting plane,it can cause issues with shaders and other lighting tasks
 	 * <p>
 	 * This performs a pseudo-ABS function to help resolve some of those issues
 	 */
 	public static void fixInvertedFlatCube(GeoCube cube, Vector3f normal) {
-		if (normal.x() < 0 && (cube.size().y() == 0 || cube.size().z() == 0))
+		if (normal.x() < 0 && cube.size().x() == 0)
 			normal.mul(-1, 1, 1);
 
-		if (normal.y() < 0 && (cube.size().x() == 0 || cube.size().z() == 0))
+		if (normal.y() < 0 && cube.size().y() == 0)
 			normal.mul(1, -1, 1);
 
-		if (normal.z() < 0 && (cube.size().x() == 0 || cube.size().y() == 0))
+		if (normal.z() < 0 && cube.size().z() == 0)
 			normal.mul(1, 1, -1);
+	}
+
+	/// @return `true` if the given quad is the face of a 0-thickness cube
+	public static boolean isFlatQuad(GeoCube cube, GeoQuad quad) {
+		return cube.size().get(quad.direction().getAxis()) == 0;
+	}
+
+	/// @return `true` if the given normal is facing towards the camera (or forwards, if in GUI rendering)
+	public static boolean isFacingCamera(Vector3f normal, Vector3f position) {
+		if (RenderSystem.getVertexSorting() == VertexSorting.ORTHOGRAPHIC_Z)
+			return normal.z() >= 0;
+
+		return normal.dot(position) <= 0;
 	}
 
 	/**

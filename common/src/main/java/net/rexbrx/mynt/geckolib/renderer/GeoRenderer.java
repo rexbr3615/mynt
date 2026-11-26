@@ -9,6 +9,7 @@ import net.minecraft.client.renderer.OutlineBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3f;
@@ -311,9 +312,13 @@ public interface GeoRenderer<T extends GeoAnimatable> {
 	 */
 	default void renderCube(PoseStack poseStack, GeoCube cube, VertexConsumer buffer, int packedLight,
 							int packedOverlay, int colour) {
-		RenderUtil.translateToPivotPoint(poseStack, cube);
-		RenderUtil.rotateMatrixAroundCube(poseStack, cube);
-		RenderUtil.translateAwayFromPivotPoint(poseStack, cube);
+		final Vec3 rotation = cube.rotation();
+
+		if (rotation.x() != 0 || rotation.y() != 0 || rotation.z() != 0) {
+			RenderUtil.translateToPivotPoint(poseStack, cube);
+			RenderUtil.rotateMatrixAroundCube(poseStack, cube);
+			RenderUtil.translateAwayFromPivotPoint(poseStack, cube);
+		}
 
 		Matrix3f normalisedPoseState = poseStack.last().normal();
 		Matrix4f poseState = new Matrix4f(poseStack.last().pose());
@@ -322,9 +327,10 @@ public interface GeoRenderer<T extends GeoAnimatable> {
 			if (quad == null)
 				continue;
 
-			Vector3f normal = normalisedPoseState.transform(new Vector3f(quad.normal()));
-			
-			RenderUtil.fixInvertedFlatCube(cube, normal);
+			final Vector3f normal = normalisedPoseState.transform(new Vector3f(quad.normal()));
+
+			if (RenderUtil.isFlatQuad(cube, quad) && !RenderUtil.isFacingCamera(normal, poseState.transformPosition(new Vector3f(quad.vertices()[0].position()))))
+				normal.negate();
 			createVerticesOfQuad(quad, poseState, normal, buffer, packedLight, packedOverlay, colour);
 		}
 	}
@@ -334,11 +340,11 @@ public interface GeoRenderer<T extends GeoAnimatable> {
 	 */
 	default void createVerticesOfQuad(GeoQuad quad, Matrix4f poseState, Vector3f normal, VertexConsumer buffer,
 									  int packedLight, int packedOverlay, int colour) {
-		for (GeoVertex vertex : quad.vertices()) {
-			Vector3f position = vertex.position();			
-			Vector4f vector4f = poseState.transform(new Vector4f(position.x(), position.y(), position.z(), 1.0f));
+		final Vector3f vertexPos = new Vector3f();
 
-			buffer.addVertex(vector4f.x(), vector4f.y(), vector4f.z(), colour, vertex.texU(),
+		for (GeoVertex vertex : quad.vertices()) {
+			poseState.transformPosition(vertex.position(), vertexPos);
+			buffer.addVertex(vertexPos.x(), vertexPos.y(), vertexPos.z(), colour, vertex.texU(),
 					vertex.texV(), packedOverlay, packedLight, normal.x(), normal.y(), normal.z());
 		}
 	}

@@ -52,12 +52,12 @@ public class GeoBlockRenderer<T extends BlockEntity & GeoAnimatable> implements 
 	protected Matrix4f blockRenderTranslations = new Matrix4f();
 	protected Matrix4f modelRenderTranslations = new Matrix4f();
 
-    /**
-     * Creates a new defaulted renderer instance, using the blockentity's registered id as the file name for its assets
-     */
-    public GeoBlockRenderer(BlockEntityType<? extends T> blockEntityType) {
-        this(new DefaultedBlockGeoModel<>(BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(blockEntityType)));
-    }
+	/**
+	 * Creates a new defaulted renderer instance, using the blockentity's registered id as the file name for its assets
+	 */
+	public GeoBlockRenderer(BlockEntityType<? extends T> blockEntityType) {
+		this(new DefaultedBlockGeoModel<>(BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(blockEntityType)));
+	}
 
 	public GeoBlockRenderer(GeoModel<T> model) {
 		this.model = model;
@@ -141,7 +141,7 @@ public class GeoBlockRenderer<T extends BlockEntity & GeoAnimatable> implements 
 	@Override
 	@ApiStatus.Internal
 	public void render(T animatable, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource,
-			int packedLight, int packedOverlay) {
+	                   int packedLight, int packedOverlay) {
 		this.animatable = animatable;
 
 		defaultRender(poseStack, this.animatable, bufferSource, null, null, 0, partialTick, packedLight);
@@ -154,8 +154,8 @@ public class GeoBlockRenderer<T extends BlockEntity & GeoAnimatable> implements 
 	 */
 	@Override
 	public void actuallyRender(PoseStack poseStack, T animatable, BakedGeoModel model, @Nullable RenderType renderType,
-							   MultiBufferSource bufferSource, @Nullable VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight,
-							   int packedOverlay, int colour) {
+	                           MultiBufferSource bufferSource, @Nullable VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight,
+	                           int packedOverlay, int colour) {
 		if (!isReRender) {
 			AnimationState<T> animationState = new AnimationState<T>(animatable, 0, 0, partialTick, false);
 			long instanceId = getInstanceId(animatable);
@@ -190,14 +190,15 @@ public class GeoBlockRenderer<T extends BlockEntity & GeoAnimatable> implements 
 	 */
 	@Override
 	public void renderRecursively(PoseStack poseStack, T animatable, GeoBone bone, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight,
-								  int packedOverlay, int colour) {
+	                              int packedOverlay, int colour) {
 		poseStack.pushPose();
-		RenderUtil.translateMatrixToBone(poseStack, bone);
-		RenderUtil.translateToPivotPoint(poseStack, bone);
-		RenderUtil.rotateMatrixAroundBone(poseStack, bone);
-		RenderUtil.scaleMatrixForBone(poseStack, bone);
-		
+
 		if (bone.isTrackingMatrices()) {
+			RenderUtil.translateMatrixToBone(poseStack, bone);
+			RenderUtil.translateToPivotPoint(poseStack, bone);
+			RenderUtil.rotateMatrixAroundBone(poseStack, bone);
+			RenderUtil.scaleMatrixForBone(poseStack, bone);
+
 			Matrix4f poseState = new Matrix4f(poseStack.last().pose());
 			Matrix4f localMatrix = RenderUtil.invertAndMultiplyMatrices(poseState, this.blockRenderTranslations);
 			Matrix4f worldState = new Matrix4f(localMatrix);
@@ -205,18 +206,21 @@ public class GeoBlockRenderer<T extends BlockEntity & GeoAnimatable> implements 
 
 			bone.setModelSpaceMatrix(RenderUtil.invertAndMultiplyMatrices(poseState, this.modelRenderTranslations));
 			bone.setLocalSpaceMatrix(localMatrix);
-			bone.setWorldSpaceMatrix(worldState.translate(new Vector3f(pos.getX(), pos.getY(), pos.getZ())));
+			bone.setWorldSpaceMatrix(worldState.translateLocal(new Vector3f(pos.getX(), pos.getY(), pos.getZ())));
+
+			RenderUtil.translateAwayFromPivotPoint(poseStack, bone);
 		}
-		
-		RenderUtil.translateAwayFromPivotPoint(poseStack, bone);
-		
+		else {
+			RenderUtil.prepMatrixForBone(poseStack, bone);
+		}
+
 		buffer = checkAndRefreshBuffer(isReRender, buffer, bufferSource, renderType);
-		
+
 		renderCubesOfBone(poseStack, bone, buffer, packedLight, packedOverlay, colour);
-		
+
 		if (!isReRender)
 			applyRenderLayersForBone(poseStack, getAnimatable(), bone, renderType, bufferSource, buffer, partialTick, packedLight, packedOverlay);
-		
+
 		renderChildBones(poseStack, animatable, bone, renderType, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, colour);
 		poseStack.popPose();
 	}

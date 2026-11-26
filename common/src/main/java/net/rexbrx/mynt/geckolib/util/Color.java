@@ -207,21 +207,21 @@ public record Color(int argbInt) {
 				Math.max((int)(getBlue() * (1 / factor)), 0), getAlpha());
 	}
 
-	@Override
-	public boolean equals(Object other) {
-		if (this == other)
-			return true;
-
-		if (getClass() != other.getClass())
-			return false;
-
-		return hashCode() == other.hashCode();
-	}
-
-	@Override
-	public int hashCode() {
-		return this.argbInt;
-	}
+//	@Override
+//	public boolean equals(Object other) {
+//		if (this == other)
+//			return true;
+//
+//		if (other == null || getClass() != other.getClass())
+//			return false;
+//
+//		return hashCode() == other.hashCode();
+//	}
+//
+//	@Override
+//	public int hashCode() {
+//		return this.argbInt;
+//	}
 
 	@Override
 	public String toString() {
