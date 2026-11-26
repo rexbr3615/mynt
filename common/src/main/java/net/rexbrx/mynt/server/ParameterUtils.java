@@ -327,7 +327,13 @@ public class ParameterUtils
         EROSION_4(Climate.Parameter.span(0.05F, 0.45F)),
         EROSION_5(Climate.Parameter.span(0.45F, 0.55F)),
         EROSION_6(Climate.Parameter.span(0.55F, 1.0F)),
-        FULL_RANGE(Climate.Parameter.span(-1.0F, 1.0F));
+        FULL_RANGE(Climate.Parameter.span(-1.0F, 1.0F)),
+
+        FULL_NEGATIVE(Climate.Parameter.span(-1.0F, 0F)),
+        FULL_POSITIVE(Climate.Parameter.span(0F, 1.0F))
+//        full negatives and full positives
+
+        ;
 
         private final Climate.Parameter parameter;
 
@@ -393,10 +399,18 @@ public class ParameterUtils
         PEAK_VARIANT(Climate.Parameter.span(0.56666666F, 0.7666667F)),
         HIGH_SLICE_VARIANT_DESCENDING(Climate.Parameter.span(0.7666667F, 0.93333334F)),
         MID_SLICE_VARIANT_DESCENDING(Climate.Parameter.span(0.93333334F, 1.0F)),
-        FULL_RANGE(Climate.Parameter.span(-1.0F, 1.0F));
+        FULL_RANGE(Climate.Parameter.span(-1.0F, 1.0F)),
 
+        NORMAL_ASCENDING(Climate.Parameter.span(-1.0F, -0.7666667F)),
+        NORMAL_PEAK(Climate.Parameter.span(-0.93333334F, -0.56666666F)),
+        NORMAL_DESCENDING(Climate.Parameter.span(-0.4F, -0.05F)),
+        BIG_VALLEY(Climate.Parameter.span(-0.15F, 0.15F)),
+        VARIANT_ASCENDING(Climate.Parameter.span(0.05F, 0.56666666F)),
+        VARIANT_PEAK(Climate.Parameter.span(0.56666666F, 0.93333334F)),
+        VARIANT_DESCENDING(Climate.Parameter.span(0.93333334F, 1.0F))
 
-        // ADD HERE
+        ;
+        // ADD HERE - DONE
         // N ASCENDING, N DESCENDING, V DESCENDING, V ASCENDING, BIG VALLEY, FULL DESCENDING, FULL ASCENDING
         private final Climate.Parameter parameter;
 

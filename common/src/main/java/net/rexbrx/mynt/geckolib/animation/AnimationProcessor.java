@@ -2,7 +2,6 @@ package net.rexbrx.mynt.geckolib.animation;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.minecraft.util.Mth;
-import org.apache.logging.log4j.Level;
 import net.rexbrx.mynt.geckolib.GeckoLibConstants;
 import net.rexbrx.mynt.geckolib.animatable.GeoAnimatable;
 import net.rexbrx.mynt.geckolib.animation.keyframe.AnimationPoint;
@@ -13,15 +12,12 @@ import net.rexbrx.mynt.geckolib.cache.object.GeoBone;
 import net.rexbrx.mynt.geckolib.loading.math.MolangQueries;
 import net.rexbrx.mynt.geckolib.model.GeoModel;
 
-import java.util.Collection;
-import java.util.LinkedList;
-import java.util.Map;
-import java.util.Queue;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class AnimationProcessor<T extends GeoAnimatable> {
 	private static final Set<String> MISSING_ANIMATION_ERRORS = ConcurrentHashMap.newKeySet();
+
 	private final Map<String, GeoBone> bones = new Object2ObjectOpenHashMap<>();
 	private final GeoModel<T> model;
 
@@ -59,7 +55,6 @@ public class AnimationProcessor<T extends GeoAnimatable> {
 						GeckoLibConstants.LOGGER.error(errorMessage, ex);
 
 					error = true;
-//					ex.printStackTrace();
 				}
 			}
 
@@ -110,7 +105,6 @@ public class AnimationProcessor<T extends GeoAnimatable> {
 				AnimationPoint scaleXPoint = boneAnimation.scaleXQueue().poll();
 				AnimationPoint scaleYPoint = boneAnimation.scaleYQueue().poll();
 				AnimationPoint scaleZPoint = boneAnimation.scaleZQueue().poll();
-//				EasingType easingType = controller.overrideEasingTypeFunction.apply(animatable);
 
 				if (rotXPoint != null && rotYPoint != null && rotZPoint != null) {
 					bone.setRotX((float)EasingType.lerpWithOverride(rotXPoint, easingType) + initialSnapshot.getRotX());

@@ -19,16 +19,13 @@ import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.jetbrains.annotations.Nullable;
 import net.rexbrx.mynt.geckolib.GeckoLibConstants;
-import net.rexbrx.mynt.geckolib.GeckoLibServices;
 import net.rexbrx.mynt.geckolib.resource.GeoGlowingTextureMeta;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.Optional;
 import java.util.concurrent.ExecutionException;
 import java.util.function.BiFunction;
-import java.util.function.Function;
 
 /**
  * Texture object type responsible for GeckoLib's emissive render textures
