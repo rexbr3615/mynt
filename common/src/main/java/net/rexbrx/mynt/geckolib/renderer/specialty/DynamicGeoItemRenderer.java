@@ -1,6 +1,5 @@
 package net.rexbrx.mynt.geckolib.renderer.specialty;
 
-import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import it.unimi.dsi.fastutil.ints.IntIntImmutablePair;
@@ -13,7 +12,6 @@ import net.minecraft.world.item.Item;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
-import org.joml.Vector4f;
 import net.rexbrx.mynt.geckolib.animatable.GeoAnimatable;
 import net.rexbrx.mynt.geckolib.cache.object.*;
 import net.rexbrx.mynt.geckolib.model.GeoModel;
@@ -101,6 +99,8 @@ public abstract class DynamicGeoItemRenderer<T extends Item & GeoAnimatable> ext
 		else {
 			RenderUtil.prepMatrixForBone(poseStack, bone);
 		}
+
+		buffer = checkAndRefreshBuffer(false, buffer, bufferSource, renderType);
 
 		this.textureOverride = getTextureOverrideForBone(bone, this.animatable, partialTick);
 		ResourceLocation texture = this.textureOverride == null ? getTextureLocation(this.animatable) : this.textureOverride;

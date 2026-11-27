@@ -15,7 +15,6 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
-import org.joml.Vector4f;
 import net.rexbrx.mynt.geckolib.animatable.GeoAnimatable;
 import net.rexbrx.mynt.geckolib.animation.AnimationState;
 import net.rexbrx.mynt.geckolib.cache.object.*;
@@ -68,8 +67,8 @@ public interface GeoRenderer<T extends GeoAnimatable> {
 	 */
 	@Nullable
 	default RenderType getRenderType(T animatable, ResourceLocation texture,
-									 @Nullable MultiBufferSource bufferSource,
-									 float partialTick) {
+	                                 @Nullable MultiBufferSource bufferSource,
+	                                 float partialTick) {
 		return getGeoModel().getRenderType(animatable, texture);
 	}
 
@@ -125,7 +124,7 @@ public interface GeoRenderer<T extends GeoAnimatable> {
 	 * All GeckoLib renderers should immediately defer their respective default {@code render} calls to this, for consistent handling
 	 */
 	default void defaultRender(PoseStack poseStack, T animatable, MultiBufferSource bufferSource, @Nullable RenderType renderType, @Nullable VertexConsumer buffer,
-							   float yaw, float partialTick, int packedLight) {
+	                           float yaw, float partialTick, int packedLight) {
 		poseStack.pushPose();
 
 		int renderColor = getRenderColor(animatable, partialTick, packedLight).argbInt();
@@ -142,8 +141,16 @@ public interface GeoRenderer<T extends GeoAnimatable> {
 
 		if (firePreRenderEvent(poseStack, model, bufferSource, partialTick, packedLight)) {
 			preApplyRenderLayers(poseStack, animatable, model, renderType, bufferSource, buffer, partialTick, packedLight, packedOverlay);
+
+			if (buffer != null)
+				buffer = checkAndRefreshBuffer(false, buffer, bufferSource, renderType);
+
 			actuallyRender(poseStack, animatable, model, renderType,
 					bufferSource, buffer, false, partialTick, packedLight, packedOverlay, renderColor);
+
+			if (buffer != null)
+				buffer = checkAndRefreshBuffer(false, buffer, bufferSource, renderType);
+
 			applyRenderLayers(poseStack, animatable, model, renderType, bufferSource, buffer, partialTick, packedLight, packedOverlay);
 			postRender(poseStack, animatable, model, bufferSource, buffer, false, partialTick, packedLight, packedOverlay, renderColor);
 			firePostRenderEvent(poseStack, model, bufferSource, partialTick, packedLight);
@@ -162,8 +169,8 @@ public interface GeoRenderer<T extends GeoAnimatable> {
 	 * Usually you'd use this for rendering alternate {@link RenderType} layers or for sub-model rendering whilst inside a {@link GeoRenderLayer} or similar
 	 */
 	default void reRender(BakedGeoModel model, PoseStack poseStack, MultiBufferSource bufferSource, T animatable,
-						  RenderType renderType, VertexConsumer buffer, float partialTick,
-						  int packedLight, int packedOverlay, int colour) {
+	                      RenderType renderType, VertexConsumer buffer, float partialTick,
+	                      int packedLight, int packedOverlay, int colour) {
 		poseStack.pushPose();
 		preRender(poseStack, animatable, model, bufferSource, buffer, true, partialTick, packedLight, packedOverlay, colour);
 		actuallyRender(poseStack, animatable, model, renderType, bufferSource, buffer, true, partialTick, packedLight, packedOverlay, colour);
@@ -177,8 +184,8 @@ public interface GeoRenderer<T extends GeoAnimatable> {
 	 * {@link GeoRenderer#preRender} has already been called by this stage, and {@link GeoRenderer#postRender} will be called directly after
 	 */
 	default void actuallyRender(PoseStack poseStack, T animatable, BakedGeoModel model, @Nullable RenderType renderType,
-								MultiBufferSource bufferSource, @Nullable VertexConsumer buffer, boolean isReRender, float partialTick,
-								int packedLight, int packedOverlay, int colour) {
+	                            MultiBufferSource bufferSource, @Nullable VertexConsumer buffer, boolean isReRender, float partialTick,
+	                            int packedLight, int packedOverlay, int colour) {
 		if (buffer == null) {
 			if (renderType == null)
 				return;
@@ -198,7 +205,7 @@ public interface GeoRenderer<T extends GeoAnimatable> {
 	 * Calls back to the various {@link GeoRenderLayer RenderLayers} that have been registered to this renderer for their {@link GeoRenderLayer#preRender pre-render} actions.
 	 */
 	default void preApplyRenderLayers(PoseStack poseStack, T animatable, BakedGeoModel model, @Nullable RenderType renderType, MultiBufferSource bufferSource,
-								   @Nullable VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
+	                                  @Nullable VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
 		for (GeoRenderLayer<T> renderLayer : getRenderLayers()) {
 			renderLayer.preRender(poseStack, animatable, model, renderType, bufferSource, buffer, partialTick, packedLight, packedOverlay);
 		}
@@ -208,7 +215,7 @@ public interface GeoRenderer<T extends GeoAnimatable> {
 	 * Calls back to the various {@link GeoRenderLayer RenderLayers} that have been registered to this renderer for their {@link GeoRenderLayer#renderForBone per-bone} render actions.
 	 */
 	default void applyRenderLayersForBone(PoseStack poseStack, T animatable, GeoBone bone, RenderType renderType, MultiBufferSource bufferSource,
-										  VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
+	                                      VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
 		for (GeoRenderLayer<T> renderLayer : getRenderLayers()) {
 			renderLayer.renderForBone(poseStack, animatable, bone, renderType, bufferSource, buffer, partialTick, packedLight, packedOverlay);
 		}
@@ -219,7 +226,7 @@ public interface GeoRenderer<T extends GeoAnimatable> {
 	 * Render the various {@link GeoRenderLayer RenderLayers} that have been registered to this renderer
 	 */
 	default void applyRenderLayers(PoseStack poseStack, T animatable, BakedGeoModel model, @Nullable RenderType renderType, MultiBufferSource bufferSource,
-								   @Nullable VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
+	                               @Nullable VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
 		for (GeoRenderLayer<T> renderLayer : getRenderLayers()) {
 			renderLayer.render(poseStack, animatable, model, renderType, bufferSource, buffer, partialTick, packedLight, packedOverlay);
 		}
@@ -231,7 +238,7 @@ public interface GeoRenderer<T extends GeoAnimatable> {
 	 * {@link PoseStack} translations made here are kept until the end of the render process
 	 */
 	default void preRender(PoseStack poseStack, T animatable, BakedGeoModel model, @Nullable MultiBufferSource bufferSource, @Nullable VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight,
-						   int packedOverlay, int colour) {}
+	                       int packedOverlay, int colour) {}
 
 	/**
 	 * Called after rendering the model to buffer. Post-render modifications should be performed here
@@ -246,7 +253,7 @@ public interface GeoRenderer<T extends GeoAnimatable> {
 	 * This method is <u>not</u> called in {@link GeoRenderer#reRender re-render}
 	 */
 	default void renderFinal(PoseStack poseStack, T animatable, BakedGeoModel model, MultiBufferSource bufferSource, @Nullable VertexConsumer buffer, float partialTick, int packedLight,
-							 int packedOverlay, int colour) {}
+	                         int packedOverlay, int colour) {}
 
 	/**
 	 * Called after all render operations are completed and the render pass is considered functionally complete.
@@ -259,8 +266,8 @@ public interface GeoRenderer<T extends GeoAnimatable> {
 	 * Renders the provided {@link GeoBone} and its associated child bones
 	 */
 	default void renderRecursively(PoseStack poseStack, T animatable, GeoBone bone, RenderType renderType, MultiBufferSource bufferSource,
-								   VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight,
-								   int packedOverlay, int colour) {
+	                               VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight,
+	                               int packedOverlay, int colour) {
 		poseStack.pushPose();
 		RenderUtil.prepMatrixForBone(poseStack, bone);
 
@@ -279,7 +286,7 @@ public interface GeoRenderer<T extends GeoAnimatable> {
 	 * Renders the {@link GeoCube GeoCubes} associated with a given {@link GeoBone}
 	 */
 	default void renderCubesOfBone(PoseStack poseStack, GeoBone bone, VertexConsumer buffer, int packedLight,
-								   int packedOverlay, int colour) {
+	                               int packedOverlay, int colour) {
 		if (bone.isHidden())
 			return;
 
@@ -296,7 +303,7 @@ public interface GeoRenderer<T extends GeoAnimatable> {
 	 * Note that this does not render the bone itself. That should be done through {@link GeoRenderer#renderCubesOfBone} separately
 	 */
 	default void renderChildBones(PoseStack poseStack, T animatable, GeoBone bone, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer,
-								  boolean isReRender, float partialTick, int packedLight, int packedOverlay, int colour) {
+	                              boolean isReRender, float partialTick, int packedLight, int packedOverlay, int colour) {
 		if (bone.isHidingChildren())
 			return;
 
@@ -311,7 +318,7 @@ public interface GeoRenderer<T extends GeoAnimatable> {
 	 * This tends to be called recursively from something like {@link GeoRenderer#renderCubesOfBone}
 	 */
 	default void renderCube(PoseStack poseStack, GeoCube cube, VertexConsumer buffer, int packedLight,
-							int packedOverlay, int colour) {
+	                        int packedOverlay, int colour) {
 		final Vec3 rotation = cube.rotation();
 
 		if (rotation.x() != 0 || rotation.y() != 0 || rotation.z() != 0) {
@@ -331,6 +338,7 @@ public interface GeoRenderer<T extends GeoAnimatable> {
 
 			if (RenderUtil.isFlatQuad(cube, quad) && !RenderUtil.isFacingCamera(normal, poseState.transformPosition(new Vector3f(quad.vertices()[0].position()))))
 				normal.negate();
+
 			createVerticesOfQuad(quad, poseState, normal, buffer, packedLight, packedOverlay, colour);
 		}
 	}
@@ -339,7 +347,7 @@ public interface GeoRenderer<T extends GeoAnimatable> {
 	 * Applies the {@link GeoQuad Quad's} {@link GeoVertex vertices} to the given {@link VertexConsumer buffer} for rendering
 	 */
 	default void createVerticesOfQuad(GeoQuad quad, Matrix4f poseState, Vector3f normal, VertexConsumer buffer,
-									  int packedLight, int packedOverlay, int colour) {
+	                                  int packedLight, int packedOverlay, int colour) {
 		final Vector3f vertexPos = new Vector3f();
 
 		for (GeoVertex vertex : quad.vertices()) {
@@ -364,12 +372,12 @@ public interface GeoRenderer<T extends GeoAnimatable> {
 	 * Create and fire the relevant {@code Post-Render} event hook for this renderer
 	 */
 	void firePostRenderEvent(PoseStack poseStack, BakedGeoModel model, MultiBufferSource bufferSource, float partialTick, int packedLight);
-	
-    /**
-     * Scales the {@link PoseStack} in preparation for rendering the model, excluding when re-rendering the model as part of a {@link GeoRenderLayer} or external render call
+
+	/**
+	 * Scales the {@link PoseStack} in preparation for rendering the model, excluding when re-rendering the model as part of a {@link GeoRenderLayer} or external render call
 	 * <p>
-     * Override and call super with modified scale values as needed to further modify the scale of the model (E.G. child entities)
-     */
+	 * Override and call super with modified scale values as needed to further modify the scale of the model (E.G. child entities)
+	 */
 	default void scaleModelForRender(float widthScale, float heightScale, PoseStack poseStack, T animatable, BakedGeoModel model, boolean isReRender, float partialTick, int packedLight, int packedOverlay) {
 		if (!isReRender && (widthScale != 1 || heightScale != 1))
 			poseStack.scale(widthScale, heightScale, widthScale);
@@ -391,17 +399,15 @@ public interface GeoRenderer<T extends GeoAnimatable> {
 	 */
 	@ApiStatus.Internal
 	default VertexConsumer checkAndRefreshBuffer(boolean isReRender, VertexConsumer buffer, MultiBufferSource bufferSource, RenderType renderType) {
-		if (isReRender)
+		if (isReRender || !bufferNeedsRefresh(buffer))
 			return buffer;
 
-		return switch (buffer) {
-			case BufferBuilder builder when !builder.building -> bufferSource.getBuffer(renderType);
-			case OutlineBufferSource.EntityOutlineGenerator outlines when bufferNeedsRefresh(outlines.delegate()) ->
-					new OutlineBufferSource.EntityOutlineGenerator(bufferSource.getBuffer(renderType), outlines.color());
-			case VertexMultiConsumer.Double pair when bufferNeedsRefresh(pair.first) || bufferNeedsRefresh(pair.second) ->
-				new VertexMultiConsumer.Double(bufferNeedsRefresh(pair.first) ? bufferSource.getBuffer(renderType) : pair.first, bufferNeedsRefresh(pair.second) ? bufferSource.getBuffer(renderType) : pair.second);
-			default -> buffer;
-		};
+		final VertexConsumer newBuffer = bufferSource.getBuffer(renderType);
+
+		if (newBuffer instanceof VertexMultiConsumer.Double pair && pair.first instanceof BufferBuilder first && first.building)
+			return new VertexMultiConsumer.Double(first, newBuffer);
+
+		return newBuffer;
 	}
 
 	@Deprecated(forRemoval = true)

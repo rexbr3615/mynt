@@ -13,7 +13,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
-import org.joml.Vector4f;
 import net.rexbrx.mynt.geckolib.animatable.GeoAnimatable;
 import net.rexbrx.mynt.geckolib.cache.object.*;
 import net.rexbrx.mynt.geckolib.model.GeoModel;
@@ -105,6 +104,8 @@ public abstract class DynamicGeoBlockRenderer<T extends BlockEntity & GeoAnimata
 		else {
 			RenderUtil.prepMatrixForBone(poseStack, bone);
 		}
+
+		buffer = checkAndRefreshBuffer(false, buffer, bufferSource, renderType);
 
 		this.textureOverride = getTextureOverrideForBone(bone, this.animatable, partialTick);
 		ResourceLocation texture = this.textureOverride == null ? getTextureLocation(this.animatable) : this.textureOverride;
