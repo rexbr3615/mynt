@@ -13,9 +13,9 @@ import net.rexbrx.mynt.client.contribuitors.OrbitShip;
 import net.rexbrx.mynt.geckolib.renderer.GeoObjectRenderer;
 
 public class OrbitShipLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
-    private static final float RADIUS = 1.2f;
-    private static final float HEIGHT = 1.7f;
-    private static final float SPEED = 4.0f; // graus por tick
+    private static final float RADIUS = 1.5f;
+    private static final float HEIGHT = 0.85f;
+    private static final float SPEED = 2.33f; // graus por tick
 
     private final GeoObjectRenderer<OrbitShip> renderer = new GeoObjectRenderer<>(new OrbitShipModel());
 
@@ -35,6 +35,8 @@ public class OrbitShipLayer extends RenderLayer<AbstractClientPlayer, PlayerMode
         // Volta para o espaço normal, com origem nos pés do jogador
         poseStack.translate(0, 1.501, 0);
         poseStack.scale(-1, -1, 1);
+        float bodyYaw = Mth.rotLerp(partialTick, player.yBodyRotO, player.yBodyRot);
+        poseStack.mulPose(Axis.YP.rotationDegrees(bodyYaw - 180f));
 
         // Órbita
         double rad = Math.toRadians(ageInTicks * SPEED);
@@ -44,6 +46,8 @@ public class OrbitShipLayer extends RenderLayer<AbstractClientPlayer, PlayerMode
 
         poseStack.translate(x, y, z);
         poseStack.scale(1.0f, 1.0f, 1.0f);
+
+        poseStack.translate(-0.5, -0.51, -0.5);
 
         renderer.render(poseStack, OrbitShip.INSTANCE, buffer, null, null, packedLight, partialTick);
 
