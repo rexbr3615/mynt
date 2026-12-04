@@ -13,9 +13,9 @@ import net.rexbrx.mynt.client.contribuitors.OrbitShip;
 import net.rexbrx.mynt.geckolib.renderer.GeoObjectRenderer;
 
 public class OrbitShipLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
-    private static final float RADIUS = 1.5f;
-    private static final float HEIGHT = 0.85f;
-    private static final float SPEED = 2.33f; // graus por tick
+    private static final float RADIUS = 1.500f;
+    private static final float HEIGHT = 0.912f;
+    private static final float SPEED = 2.133f; // graus por tick
 
     private final GeoObjectRenderer<OrbitShip> renderer = new GeoObjectRenderer<>(new OrbitShipModel());
 
