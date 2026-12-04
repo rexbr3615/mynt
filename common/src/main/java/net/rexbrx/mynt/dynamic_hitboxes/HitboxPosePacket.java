@@ -17,7 +17,7 @@ public record HitboxPosePacket(int entityId, List<Entry> entries) implements Cus
     public record Entry(int index, Vec3 center, Quaternionf rot) {}
 
     public static final Type<HitboxPosePacket> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath("mynt_geckolib", "hitbox_pose"));
+            ResourceLocation.fromNamespaceAndPath("mynt", "hitbox_pose"));
     public static final StreamCodec<RegistryFriendlyByteBuf, HitboxPosePacket> CODEC =
             StreamCodec.of(HitboxPosePacket::write, HitboxPosePacket::read);
 
