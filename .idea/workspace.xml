@@ -4,24 +4,11 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="04f3cee3-cc32-4e9d-8bf4-661b2832c4fc" name="Changes" comment="frogot it">
-      <change afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/dynamic_hitboxes/Hitbox.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/dynamic_hitboxes/HitboxHit.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/dynamic_hitboxes/HitboxHolder.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/dynamic_hitboxes/HitboxPose.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/dynamic_hitboxes/HitboxPosePacket.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/dynamic_hitboxes/HitboxPoseStore.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/dynamic_hitboxes/HitboxQuery.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/dynamic_hitboxes/HitboxRole.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/dynamic_hitboxes/HitboxSet.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/dynamic_hitboxes/client/HitboxPoseLayer.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/dynamic_hitboxes/networking/HitboxNetworking.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/dynamic_hitboxes/services/HitboxServices.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/ik/IkChain.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/ik/IkConstraint.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/ik/IkTarget.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/ik/IkTargets.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/neoforge/NeoForgeHitboxNetworking.java" afterDir="false" />
+    <list default="true" id="04f3cee3-cc32-4e9d-8bf4-661b2832c4fc" name="Changes" comment="ik and hitbox shit">
+      <change afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/fsm/AnimHost.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/fsm/AnimLayer.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/fsm/AnimMachine.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/fsm/AnimState.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.architectury-transformer/debug.log" beforeDir="false" afterPath="$PROJECT_DIR$/.architectury-transformer/debug.log" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.gradle/8.14/checksums/checksums.lock" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/8.14/checksums/checksums.lock" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.gradle/8.14/checksums/md5-checksums.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/8.14/checksums/md5-checksums.bin" afterDir="false" />
@@ -38,19 +25,13 @@
       <change beforePath="$PROJECT_DIR$/build/reports/problems/problems-report.html" beforeDir="false" afterPath="$PROJECT_DIR$/build/reports/problems/problems-report.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/common/.gradle/.architectury-transformer/debug.log" beforeDir="false" afterPath="$PROJECT_DIR$/common/.gradle/.architectury-transformer/debug.log" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/common/build/tmp/compileJava/previous-compilation-data.bin" beforeDir="false" afterPath="$PROJECT_DIR$/common/build/tmp/compileJava/previous-compilation-data.bin" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/Mynt.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/Mynt.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/mixins/common/LivingEntityMixin.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/mixins/common/LivingEntityMixin.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/fabric/.gradle/architectury/.properties" beforeDir="false" afterPath="$PROJECT_DIR$/fabric/.gradle/architectury/.properties" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/fabric/.gradle/architectury/.transforms" beforeDir="false" afterPath="$PROJECT_DIR$/fabric/.gradle/architectury/.transforms" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/fabric/build/resources/main/fabric.mod.json" beforeDir="false" afterPath="$PROJECT_DIR$/fabric/build/resources/main/fabric.mod.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/fabric/build/tmp/compileJava/previous-compilation-data.bin" beforeDir="false" afterPath="$PROJECT_DIR$/fabric/build/tmp/compileJava/previous-compilation-data.bin" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/gradle.properties" beforeDir="false" afterPath="$PROJECT_DIR$/gradle.properties" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/neoforge/.gradle/architectury/.properties" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/.gradle/architectury/.properties" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/neoforge/.gradle/architectury/.transforms" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/.gradle/architectury/.transforms" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/neoforge/build/classes/java/main/net/rexbrx/mynt/neoforge/MyntNeoForge.class" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/build/classes/java/main/net/rexbrx/mynt/neoforge/MyntNeoForge.class" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/neoforge/build/resources/main/META-INF/neoforge.mods.toml" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/build/resources/main/META-INF/neoforge.mods.toml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/neoforge/build/tmp/compileJava/previous-compilation-data.bin" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/build/tmp/compileJava/previous-compilation-data.bin" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/neoforge/MyntNeoForge.java" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/neoforge/MyntNeoForge.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -98,6 +79,7 @@
       <list>
         <option value="Enum" />
         <option value="Interface" />
+        <option value="Record" />
         <option value="Class" />
       </list>
     </option>
@@ -130,47 +112,47 @@
   <component name="ProjectViewState">
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "Gradle.mynt [:common:build].executor": "Run",
-    "Gradle.mynt [:common:classes].executor": "Run",
-    "Gradle.mynt [:common:generatePomFileForMavenJavaPublication].executor": "Run",
-    "Gradle.mynt [:common:publishToMavenLocal].executor": "Run",
-    "Gradle.mynt [:common:publish].executor": "Run",
-    "Gradle.mynt [:fabric:build].executor": "Run",
-    "Gradle.mynt [:fabric:classes].executor": "Run",
-    "Gradle.mynt [:fabric:publishToMavenLocal].executor": "Run",
-    "Gradle.mynt [:neoforge:build].executor": "Run",
-    "Gradle.mynt [:neoforge:classes].executor": "Run",
-    "Gradle.mynt [:neoforge:publishToMavenLocal].executor": "Run",
-    "Gradle.mynt [:neoforge:publish].executor": "Run",
-    "Gradle.mynt [assemble].executor": "Run",
-    "Gradle.mynt [buildDependents].executor": "Run",
-    "Gradle.mynt [build].executor": "Run",
-    "Gradle.mynt [classes].executor": "Run",
-    "Gradle.mynt [generateMetadataFileForMavenJavaPublication].executor": "Run",
-    "Gradle.mynt [generatePomFileForMavenJavaPublication].executor": "Run",
-    "Gradle.mynt [generatePomFileForMavenPublication].executor": "Run",
-    "Gradle.mynt [publishAllPublicationsToMavenCentralRepository].executor": "Run",
-    "Gradle.mynt [publishAndReleaseToMavenCentral].executor": "Run",
-    "Gradle.mynt [publishToMavenCentral].executor": "Run",
-    "Gradle.mynt [publishToMavenLocal].executor": "Run",
-    "Gradle.mynt [publish].executor": "Run",
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
-    "codeWithMe.voiceChat.enabledByDefault": "false",
-    "git-widget-placeholder": "Dev/4.X",
-    "kotlin-language-version-configured": "true",
-    "last_opened_file_path": "C:/Users/guilherme/IdeaProjects/mynt/common/src/main/java/net/rexbrx/mynt/azure/blend",
-    "project.structure.last.edited": "Project",
-    "project.structure.proportion": "0.0",
-    "project.structure.side.proportion": "0.2",
-    "settings.editor.selected.configurable": "configurable.group.tools"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;Gradle.mynt [:common:build].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.mynt [:common:classes].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.mynt [:common:generatePomFileForMavenJavaPublication].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.mynt [:common:publishToMavenLocal].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.mynt [:common:publish].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.mynt [:fabric:build].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.mynt [:fabric:classes].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.mynt [:fabric:publishToMavenLocal].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.mynt [:neoforge:build].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.mynt [:neoforge:classes].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.mynt [:neoforge:publishToMavenLocal].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.mynt [:neoforge:publish].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.mynt [assemble].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.mynt [buildDependents].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.mynt [build].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.mynt [classes].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.mynt [generateMetadataFileForMavenJavaPublication].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.mynt [generatePomFileForMavenJavaPublication].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.mynt [generatePomFileForMavenPublication].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.mynt [publishAllPublicationsToMavenCentralRepository].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.mynt [publishAndReleaseToMavenCentral].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.mynt [publishToMavenCentral].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.mynt [publishToMavenLocal].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.mynt [publish].executor&quot;: &quot;Run&quot;,
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;Dev/4.X&quot;,
+    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Users/guilherme/IdeaProjects/mynt/common/src/main/java/net/rexbrx/mynt/azure/blend&quot;,
+    &quot;project.structure.last.edited&quot;: &quot;Project&quot;,
+    &quot;project.structure.proportion&quot;: &quot;0.0&quot;,
+    &quot;project.structure.side.proportion&quot;: &quot;0.2&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;configurable.group.tools&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="C:\Users\guilherme\IdeaProjects\mynt\common\src\main\java\net\rexbrx\mynt\azure\blend" />
@@ -187,7 +169,7 @@
       <recent name="C:\Users\guilherme\IdeaProjects\mynt\common\src\main\resources\assets\mynt\textures\life\metazoa" />
     </key>
   </component>
-  <component name="RunManager" selected="Gradle.mynt [classes]">
+  <component name="RunManager" selected="Gradle.mynt [build]">
     <configuration name="mynt [:common:build]" type="GradleRunConfiguration" factoryName="Gradle" temporary="true">
       <ExternalSystemSettings>
         <option name="executionName" />
@@ -643,7 +625,15 @@
       <option name="project" value="LOCAL" />
       <updated>1796355208152</updated>
     </task>
-    <option name="localTasksCounter" value="39" />
+    <task id="LOCAL-00039" summary="ik and hitbox shit">
+      <option name="closed" value="true" />
+      <created>1796361704295</created>
+      <option name="number" value="00039" />
+      <option name="presentableId" value="LOCAL-00039" />
+      <option name="project" value="LOCAL" />
+      <updated>1796361704295</updated>
+    </task>
+    <option name="localTasksCounter" value="40" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -664,7 +654,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="add multihitboxes to it, fabric soon" />
     <MESSAGE value="add old licenses to it" />
     <MESSAGE value="f" />
     <MESSAGE value="f2" />
@@ -689,6 +678,7 @@
     <MESSAGE value="llll" />
     <MESSAGE value="trying to fix the orbit" />
     <MESSAGE value="frogot it" />
-    <option name="LAST_COMMIT_MESSAGE" value="frogot it" />
+    <MESSAGE value="ik and hitbox shit" />
+    <option name="LAST_COMMIT_MESSAGE" value="ik and hitbox shit" />
   </component>
 </project>
