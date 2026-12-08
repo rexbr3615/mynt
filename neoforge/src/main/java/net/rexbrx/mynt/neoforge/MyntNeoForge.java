@@ -16,7 +16,6 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.rexbrx.mynt.Mynt;
 import net.rexbrx.mynt.athena.impl.client.DefaultModels;
-import net.rexbrx.mynt.dynamic_hitboxes.HitboxPosePacket;
 import net.rexbrx.mynt.geckolib.GeckoLibConstants;
 import net.rexbrx.mynt.geckolib.network.GeckoLibNetworkingNeoForge;
 import net.rexbrx.mynt.morehitboxes.MoreHitboxesMod;
@@ -53,9 +52,4 @@ public final class MyntNeoForge {
                 modEventBus.addListener(NetworkRegistry::init);
     }
 
-    @SubscribeEvent
-    public static void registerPayloads(RegisterPayloadHandlersEvent event) {
-        event.registrar("1").playToServer(HitboxPosePacket.TYPE, HitboxPosePacket.CODEC,
-                (payload, ctx) -> HitboxPosePacket.handle((ServerPlayer) ctx.player(), payload));
-    }
 }

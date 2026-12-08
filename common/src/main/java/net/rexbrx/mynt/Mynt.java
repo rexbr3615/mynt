@@ -1,7 +1,6 @@
 package net.rexbrx.mynt;
 
 import net.rexbrx.mynt.athena.impl.client.DefaultModels;
-import net.rexbrx.mynt.dynamic_hitboxes.HitboxPosePacket;
 import net.rexbrx.mynt.init.MyntCore;
 import net.rexbrx.mynt.morehitboxes.MoreHitboxesMod;
 
