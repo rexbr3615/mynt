@@ -17,6 +17,7 @@ import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 @ApiStatus.Internal
@@ -66,10 +67,31 @@ public class HitboxDataLoader extends SimpleJsonResourceReloadListener {
                 } else {
                     float width = GsonHelper.getAsFloat(elemObject, "width") / 16;
                     float height = GsonHelper.getAsFloat(elemObject, "height") / 16;
+                    //Optional. Only differs from width for rotatable hitboxes
+                    float depth = elemObject.has("depth") ? GsonHelper.getAsFloat(elemObject, "depth") / 16 : width;
 
                     JsonElement attackElement = elemObject.get("is_attack_box");
                     boolean isAttack = attackElement != null && attackElement.getAsBoolean();
-                    listBuilder.add(new HitboxData(elemObject.get("name").getAsString(), new Vec3(pos[0] / 16, pos[1] / 16, pos[2] / 16), width, height, ref, isAttack, false));
+
+                    boolean rotatable = GsonHelper.getAsBoolean(elemObject, "rotatable", false);
+                    Vec3 offset = Vec3.ZERO;
+                    if (elemObject.has("offset")) {
+                        JsonArray offsetArray = GsonHelper.getAsJsonArray(elemObject, "offset");
+                        offset = new Vec3(GsonHelper.convertToDouble(offsetArray.get(0), "offset[0]") / 16,
+                                GsonHelper.convertToDouble(offsetArray.get(1), "offset[1]") / 16,
+                                GsonHelper.convertToDouble(offsetArray.get(2), "offset[2]") / 16);
+                    }
+                    String role = GsonHelper.getAsString(elemObject, "role", "").toLowerCase(Locale.ROOT);
+                    float damageMultiplier = GsonHelper.getAsFloat(elemObject, "damage_multiplier", 1.0f);
+                    if (damageMultiplier < 0) {
+                        MoreHitboxesMod.LOGGER.warn("Hitbox {} in {} has a negative damage_multiplier. Using 0 instead", elemObject.get("name").getAsString(), fileEntry.getKey());
+                        damageMultiplier = 0;
+                    }
+                    if (rotatable && ref.isBlank()) {
+                        MoreHitboxesMod.LOGGER.warn("Hitbox {} in {} is rotatable but has no ref. It will only follow the mobs body rotation", elemObject.get("name").getAsString(), fileEntry.getKey());
+                    }
+                    listBuilder.add(new HitboxData(elemObject.get("name").getAsString(), new Vec3(pos[0] / 16, pos[1] / 16, pos[2] / 16), width, height, ref, isAttack, false,
+                            depth, rotatable, offset, role, damageMultiplier));
                 }
             }
             builder.put(fileEntry.getKey(), listBuilder.build());

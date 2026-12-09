@@ -78,6 +78,16 @@ public interface EntityHitboxData<T extends Mob & MultiPartEntity<T>> {
     @Nullable
     MultiPart<T> getCustomPart(String ref);
 
+    /**
+     * Returns all parts that were given the specified {@link HitboxData#role()}
+     *
+     * @param role the role to look for, see {@link HitboxRoles}
+     * @return a new list with the matching parts. Empty if there are none
+     */
+    default List<MultiPart<T>> getCustomPartsByRole(String role) {
+        return getCustomParts().stream().filter(part -> part.hasRole(role)).toList();
+    }
+
     @ApiStatus.Internal
     boolean fixPosOnRefresh();
 }

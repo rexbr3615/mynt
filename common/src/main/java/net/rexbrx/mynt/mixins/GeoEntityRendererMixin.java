@@ -8,6 +8,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.rexbrx.mynt.morehitboxes.api.*;
 import net.rexbrx.mynt.morehitboxes.internal.GeckoLibMultiPartMob;
+import org.joml.Quaternionf;
 import org.joml.Vector3d;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -32,7 +33,16 @@ public abstract class GeoEntityRendererMixin<T extends Entity & GeoAnimatable> {
             if (part != null) {
                 //Tick hitboxes
                 Vector3d localPos = bone.getLocalPosition();
-                part.setOverride(new AnimationOverride(new Vec3(localPos.x, localPos.y, localPos.z), bone.getScaleX(), bone.getScaleY()));
+                Quaternionf rotation = null;
+                if (part.isOriented()) {
+                    //The local space matrix contains the rotation of this bone, all of its parents and the mob itself
+                    rotation = bone.getLocalSpaceMatrix().getNormalizedRotation(new Quaternionf());
+                    if (!Float.isFinite(rotation.x) || !Float.isFinite(rotation.y) || !Float.isFinite(rotation.z) || !Float.isFinite(rotation.w)) {
+                        //Happens if the bone is scaled to 0
+                        rotation = null;
+                    }
+                }
+                part.setOverride(new AnimationOverride(new Vec3(localPos.x, localPos.y, localPos.z), bone.getScaleX(), bone.getScaleY(), rotation));
                 //TODO: Could also update the position of the part directly but that would make separating the library from geckolib more tedious
             } else if (multiPartEntity.getEntityHitboxData().getAnchorData().isAnchor(bone.getName())) {
                 Vector3d localPos = bone.getLocalPosition();

@@ -36,6 +36,37 @@ public interface MultiPart<T extends Mob & MultiPartEntity<T>> {
      */
     Vec3 getOffset();
 
+    /**
+     * @return the {@link HitboxData#role()} of this part or "" if none was set
+     */
+    default String getRole() {
+        return "";
+    }
+
+    /**
+     * @return {@code true} if {@link #getRole()} equals the given role
+     */
+    default boolean hasRole(String role) {
+        return getRole().equals(role);
+    }
+
+    /**
+     * Damage dealt to this part is multiplied by this value before it reaches
+     * {@link MultiPartEntity#partHurt(MultiPart, net.minecraft.world.damagesource.DamageSource, float)}
+     *
+     * @return the {@link HitboxData#damageMultiplier()} of this part
+     */
+    default float getDamageMultiplier() {
+        return 1.0f;
+    }
+
+    /**
+     * @return {@code true} if this part is a {@link HitboxData#rotatable()} oriented box
+     */
+    default boolean isOriented() {
+        return false;
+    }
+
     void setOverride(AnimationOverride animationOverride);
 
     AnimationOverride getOverride();
@@ -68,3 +99,4 @@ public interface MultiPart<T extends Mob & MultiPartEntity<T>> {
         <T extends Mob & MultiPartEntity<T>> MultiPart<T> create(T parent, HitboxData hitboxData);
     }
 }
+

@@ -36,6 +36,9 @@ public final class MyntNeoForge {
         DATA_COMPONENTS_REGISTER.register(modEventBus);
         GeckoLibConstants.init();
 
+        // --- change the way that shit is initialized later ;) ---
+
+
         // --- Mynt ---
         if (FMLLoader.getDist().isClient()) {
             DefaultModels.init();
@@ -45,11 +48,7 @@ public final class MyntNeoForge {
 
             NeoForge.EVENT_BUS.addListener(GeckoLibEvents::incrementCurrentRenderTick);
         }
-//        if (ModList.get().isLoaded("geckolib") && FMLLoader.getDist() == Dist.CLIENT) {
-//            NeoForge.EVENT_BUS.addListener(GeckoLibEvents::incrementCurrentRenderTick);
-//        }
-
-                modEventBus.addListener(NetworkRegistry::init);
+        modEventBus.addListener(NetworkRegistry::init);
     }
 
 }

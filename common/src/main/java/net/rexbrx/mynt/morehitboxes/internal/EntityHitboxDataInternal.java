@@ -59,7 +59,7 @@ public class EntityHitboxDataInternal<T extends Mob & MultiPartEntity<T>> implem
                     partsByRef.put(hitboxData.ref(), part);
                 }
                 float w = hitboxData.getFrustumWidthRadius();
-                if (hitboxData.name().contains("head") && (headRadius == 0 || w > maxFrustumWidthRadius)) {
+                if ((hitboxData.name().contains("head") || HitboxRoles.HEAD.equals(hitboxData.role())) && (headRadius == 0 || w > maxFrustumWidthRadius)) {
                     headRadius = w;
                 }
                 if (w > maxFrustumWidthRadius) {

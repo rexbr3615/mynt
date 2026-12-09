@@ -7,7 +7,7 @@ import org.jetbrains.annotations.ApiStatus;
 
 @ApiStatus.Internal
 public class NetworkRegistry {
-    private static final String PROTOCOL_VERSION = "1";
+    private static final String PROTOCOL_VERSION = "2";
 
     public static void init(RegisterPayloadHandlersEvent event) {
         // Sets the current network version
