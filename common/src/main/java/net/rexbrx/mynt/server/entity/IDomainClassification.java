@@ -14,4 +14,6 @@ public interface IDomainClassification {
     enum eMetazoa {NULL, ARTHROPODA, CHORDATA, CNIDARIA, PORIFERA}
     eMetazoa getMetazoa();
     void setMetazoa(eMetazoa metazoa);
+   //add eon here like uh
+   // PHANEROZOIC, HADEAN, ARQUEAN, PROTEROZOIC
 }
