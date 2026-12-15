@@ -4,6 +4,13 @@ out
 *.iml
 *.idea
 
+eclipse
+run
+runs
+run-data
+
+repo
+
 common/src/main/java/net/rexbrx/mynt/geckolib/loading/
 MyntCrypto.java
 

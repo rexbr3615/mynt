@@ -4,10 +4,8 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="04f3cee3-cc32-4e9d-8bf4-661b2832c4fc" name="Changes" comment="arara1">
-      <change afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/api/HitboxRoles.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/internal/OrientedAABB.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.architectury-transformer/debug.log" beforeDir="false" afterPath="$PROJECT_DIR$/.architectury-transformer/debug.log" afterDir="false" />
+    <list default="true" id="04f3cee3-cc32-4e9d-8bf4-661b2832c4fc" name="Changes" comment="arara3">
+      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.gradle/8.14/checksums/checksums.lock" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/8.14/checksums/checksums.lock" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.gradle/8.14/checksums/md5-checksums.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/8.14/checksums/md5-checksums.bin" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.gradle/8.14/checksums/sha1-checksums.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/8.14/checksums/sha1-checksums.bin" afterDir="false" />
@@ -21,16 +19,9 @@
       <change beforePath="$PROJECT_DIR$/.gradle/file-system.probe" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/file-system.probe" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/build/reports/problems/problems-report.html" beforeDir="false" afterPath="$PROJECT_DIR$/build/reports/problems/problems-report.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/.gradle/.architectury-transformer/debug.log" beforeDir="false" afterPath="$PROJECT_DIR$/common/.gradle/.architectury-transformer/debug.log" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/common/build/tmp/compileJava/previous-compilation-data.bin" beforeDir="false" afterPath="$PROJECT_DIR$/common/build/tmp/compileJava/previous-compilation-data.bin" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/mixins/EntityRenderDispatcherMixin.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/mixins/EntityRenderDispatcherMixin.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/mixins/GeoEntityRendererMixin.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/mixins/GeoEntityRendererMixin.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/api/AnimationOverride.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/api/AnimationOverride.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/api/EntityHitboxData.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/api/EntityHitboxData.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/api/HitboxData.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/api/HitboxData.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/api/MultiPart.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/api/MultiPart.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/internal/EntityHitboxDataInternal.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/internal/EntityHitboxDataInternal.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/internal/HitboxDataLoader.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/internal/HitboxDataLoader.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/cache/GeckoLibCache.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/cache/GeckoLibCache.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/loading/json/FormatVersion.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/loading/json/FormatVersion.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/fabric/.gradle/architectury/.properties" beforeDir="false" afterPath="$PROJECT_DIR$/fabric/.gradle/architectury/.properties" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/fabric/.gradle/architectury/.transforms" beforeDir="false" afterPath="$PROJECT_DIR$/fabric/.gradle/architectury/.transforms" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/fabric/build/resources/main/fabric.mod.json" beforeDir="false" afterPath="$PROJECT_DIR$/fabric/build/resources/main/fabric.mod.json" afterDir="false" />
@@ -38,12 +29,8 @@
       <change beforePath="$PROJECT_DIR$/gradle.properties" beforeDir="false" afterPath="$PROJECT_DIR$/gradle.properties" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/neoforge/.gradle/architectury/.properties" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/.gradle/architectury/.properties" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/neoforge/.gradle/architectury/.transforms" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/.gradle/architectury/.transforms" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/neoforge/build/classes/java/main/net/rexbrx/mynt/neoforge/MyntNeoForge.class" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/build/classes/java/main/net/rexbrx/mynt/neoforge/MyntNeoForge.class" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/neoforge/build/resources/main/META-INF/neoforge.mods.toml" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/build/resources/main/META-INF/neoforge.mods.toml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/neoforge/build/tmp/compileJava/previous-compilation-data.bin" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/build/tmp/compileJava/previous-compilation-data.bin" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/morehitboxes/internal/NeoForgeMultiPart.java" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/morehitboxes/internal/NeoForgeMultiPart.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/morehitboxes/network/NetworkRegistry.java" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/morehitboxes/network/NetworkRegistry.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/neoforge/MyntNeoForge.java" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/neoforge/MyntNeoForge.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -126,6 +113,7 @@
   </component>
   <component name="PropertiesComponent">{
   &quot;keyToString&quot;: {
+    &quot;ASKED_MARK_IGNORED_FILES_AS_EXCLUDED&quot;: &quot;true&quot;,
     &quot;Gradle.mynt [:common:build].executor&quot;: &quot;Run&quot;,
     &quot;Gradle.mynt [:common:classes].executor&quot;: &quot;Run&quot;,
     &quot;Gradle.mynt [:common:generatePomFileForMavenJavaPublication].executor&quot;: &quot;Run&quot;,
@@ -181,7 +169,7 @@
       <recent name="C:\Users\guilherme\IdeaProjects\mynt\common\src\main\resources\assets\mynt\textures\life\metazoa" />
     </key>
   </component>
-  <component name="RunManager" selected="Gradle.mynt [build]">
+  <component name="RunManager" selected="Gradle.mynt [classes]">
     <configuration name="mynt [:common:build]" type="GradleRunConfiguration" factoryName="Gradle" temporary="true">
       <ExternalSystemSettings>
         <option name="executionName" />
@@ -309,8 +297,8 @@
     </configuration>
     <recent_temporary>
       <list>
-        <item itemvalue="Gradle.mynt [build]" />
         <item itemvalue="Gradle.mynt [classes]" />
+        <item itemvalue="Gradle.mynt [build]" />
         <item itemvalue="Gradle.mynt [:common:build]" />
         <item itemvalue="Gradle.mynt [:common:classes]" />
         <item itemvalue="Gradle.mynt [:neoforge:build]" />
@@ -661,7 +649,15 @@
       <option name="project" value="LOCAL" />
       <updated>1796708963911</updated>
     </task>
-    <option name="localTasksCounter" value="42" />
+    <task id="LOCAL-00042" summary="arara3">
+      <option name="closed" value="true" />
+      <created>1796796105677</created>
+      <option name="number" value="00042" />
+      <option name="presentableId" value="LOCAL-00042" />
+      <option name="project" value="LOCAL" />
+      <updated>1796796105678</updated>
+    </task>
+    <option name="localTasksCounter" value="43" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -682,7 +678,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="f2" />
     <MESSAGE value="debug mynt" />
     <MESSAGE value="mynt 3.9" />
     <MESSAGE value="mynt 3.9 b3" />
@@ -707,6 +702,7 @@
     <MESSAGE value="ik and hitbox shit" />
     <MESSAGE value="fty" />
     <MESSAGE value="arara1" />
-    <option name="LAST_COMMIT_MESSAGE" value="arara1" />
+    <MESSAGE value="arara3" />
+    <option name="LAST_COMMIT_MESSAGE" value="arara3" />
   </component>
 </project>
