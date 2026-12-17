@@ -1,9 +1,8 @@
 plugins {
-    id 'dev.architectury.loom' version '1.11-SNAPSHOT' apply false
-    id 'architectury-plugin' version '3.4-SNAPSHOT'
-    id 'com.gradleup.shadow' version '8.3.6' apply false
-    //id "com.vanniktech.maven.publish" version "0.37.0"
-    id 'java-library'
+    // This version of Minecraft is not obfuscated, so Loom is set up without remapping.
+    id 'dev.architectury.loom-no-remap' version '1.17-SNAPSHOT' apply false
+    id 'architectury-plugin' version '3.5-SNAPSHOT'
+    id 'com.gradleup.shadow' version '9.4.3' apply false
 }
 
 architectury {
@@ -16,7 +15,7 @@ allprojects {
 }
 
 subprojects {
-    apply plugin: 'dev.architectury.loom'
+    apply plugin: 'dev.architectury.loom-no-remap'
     apply plugin: 'architectury-plugin'
     apply plugin: 'maven-publish'
 
@@ -31,29 +30,10 @@ subprojects {
         // Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
         // See https://docs.gradle.org/current/userguide/declaring_repositories.html
         // for more information about repositories.
-        maven {
-            name = 'GeckoLib'
-            url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
-            content {
-                includeGroupByRegex("software\\.bernie.*")
-                includeGroup("com.eliotlash.mclib")
-            }
-        }
-        mavenCentral()
-    }
-
-    loom {
-        silentMojangMappingsLicense()
     }
 
     dependencies {
         minecraft "net.minecraft:minecraft:$rootProject.minecraft_version"
-        mappings loom.officialMojangMappings()
-        // Only the annotations are needed at compile time
-        compileOnly 'com.google.auto.service:auto-service-annotations:1.1.1'
-
-        // The processor handles generating the META-INF files during compilation
-        annotationProcessor 'com.google.auto.service:auto-service:1.1.1'
     }
 
     java {
@@ -62,12 +42,12 @@ subprojects {
         // If you remove this line, sources will not be generated.
         withSourcesJar()
 
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
+        sourceCompatibility = JavaVersion.VERSION_25
+        targetCompatibility = JavaVersion.VERSION_25
     }
 
     tasks.withType(JavaCompile).configureEach {
-        it.options.release = 21
+        it.options.release = 25
     }
 
     // Configure Maven publishing.
@@ -88,34 +68,3 @@ subprojects {
         }
     }
 }
-/*
-mavenPublishing {
-    coordinates(group, "mynt", version)
-
-    pom {
-        name = "mynt"
-        description = "A very lightweight library"
-        inceptionYear = "2020"
-        url = "https://https://github.com/rexbr3615/mynt/"
-        licenses {
-            license {
-                name = "The Apache License, Version 2.0"
-                url = "http://www.apache.org/licenses/LICENSE-2.0.txt"
-                distribution = "http://www.apache.org/licenses/LICENSE-2.0.txt"
-            }
-        }
-        developers {
-            developer {
-                id = "rexbr3615"
-                name = "rexbr_3615"
-                url = "https://github.com/rexbr3615/"
-            }
-        }
-        scm {
-            url = "https://github.com/rexbr3615/mynt/"
-            connection = "scm:git:git://github.com/rexbr3615/mynt.git"
-            developerConnection = "scm:git:ssh://git@github.com/rexbr3615/mynt.git"
-        }
-    }
-}
-*/
