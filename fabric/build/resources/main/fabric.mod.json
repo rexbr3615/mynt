@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "mynt",
-  "version": "4.2.3",
+  "version": "4.2.4",
   "name": "Mynt4",
   "description": "Mynt Lib",
   "authors": [
@@ -16,7 +16,6 @@
   "environment": "*",
   "entrypoints": {
     "main": [
-      "net.rexbrx.mynt.fabric.MyntFabric",
       "net.rexbrx.mynt.morehitboxes.FabricMoreHitboxesMod",
       "net.rexbrx.mynt.geckolib.GeckoLib"
     ],
