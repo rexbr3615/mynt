@@ -4,7 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="04f3cee3-cc32-4e9d-8bf4-661b2832c4fc" name="Changes" comment="explode the entire atmosphere">
+    <list default="true" id="04f3cee3-cc32-4e9d-8bf4-661b2832c4fc" name="Changes" comment="no mor babric">
       <change beforePath="$PROJECT_DIR$/.architectury-transformer/debug.log" beforeDir="false" afterPath="$PROJECT_DIR$/.architectury-transformer/debug.log" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.gradle/8.14/checksums/checksums.lock" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/8.14/checksums/checksums.lock" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.gradle/8.14/checksums/md5-checksums.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/8.14/checksums/md5-checksums.bin" afterDir="false" />
@@ -694,7 +694,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="mynt 3.9 b3" />
     <MESSAGE value="mynt 4.0.1 test" />
     <MESSAGE value="mynt pre release" />
     <MESSAGE value="mynt pre release r2" />
@@ -719,6 +718,7 @@
     <MESSAGE value="arara3" />
     <MESSAGE value="expand cache capabilities" />
     <MESSAGE value="explode the entire atmosphere" />
-    <option name="LAST_COMMIT_MESSAGE" value="explode the entire atmosphere" />
+    <MESSAGE value="no mor babric" />
+    <option name="LAST_COMMIT_MESSAGE" value="no mor babric" />
   </component>
 </project>
