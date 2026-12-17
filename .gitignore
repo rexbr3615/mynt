@@ -4,6 +4,8 @@ out
 *.iml
 *.idea
 
+.idea
+
 eclipse
 run
 runs
