@@ -10,7 +10,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.rexbrx.mynt.fabric.client.MyntFabricClient;
+import net.rexbrx.mynt.geckolib.GeckoLibClient;
 import net.rexbrx.mynt.geckolib.GeckoLibServices;
 import net.rexbrx.mynt.geckolib.network.packet.MultiloaderPacket;
 import net.rexbrx.mynt.geckolib.service.GeckoLibNetworking;
@@ -30,7 +30,7 @@ public final class GeckoLibNetworkingFabric implements GeckoLibNetworking {
             PayloadTypeRegistry.playS2C().register(payloadType, (StreamCodec<FriendlyByteBuf, P>)codec);
 
             if (GeckoLibServices.PLATFORM.isPhysicalClient())
-                MyntFabricClient.registerPacket(payloadType);
+                GeckoLibClient.registerPacket(payloadType);
         }
         else {
             PayloadTypeRegistry.playC2S().register(payloadType, (StreamCodec<FriendlyByteBuf, P>)codec);

@@ -28,8 +28,8 @@ public final class MyntFabric implements ModInitializer {
         //    ServerPlayNetworking.send(player, new SyncHitboxDataPayload(HitboxDataLoader.HITBOX_DATA.getHitboxData()));
         //});
 
-        GeckoLibConstants.init();
-        GeckoLibNetworking.init();
+//        GeckoLibConstants.init();
+//        GeckoLibNetworking.init();
 
         // Run our common setup.
         Mynt.init();

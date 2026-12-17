@@ -9,12 +9,18 @@
     "fabric.ServerEntityCallbacksMixin",
     "fabric.ServerGamePacketListenerImplMixin",
     "fabric.ServerLevelMixin",
-    "fabric.ServerPlayerMixin"
+    "fabric.ServerPlayerMixin",
+    "common.AbstractContainerMenuMixin",
+    "common.ItemStackMixin",
+    "common.LivingEntityMixin"
   ],
   "client": [
     "fabric.ClientEntityCallbacksMixin",
     "fabric.ClientLevelMixin",
-    "client.HumanoidArmorLayerMixin"
+    "client.BlockEntityWithoutLevelRendererMixin",
+    "client.HumanoidArmorLayerMixin",
+    "client.LevelRendererMixin",
+    "client.TextureManagerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

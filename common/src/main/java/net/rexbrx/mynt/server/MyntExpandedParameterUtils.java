@@ -1,7 +1,7 @@
 /**
  * Copyright (C) Glitchfiend
  *
- * Slightly modified by me.
+ * Slightly modified by me - REXBRX.
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
@@ -26,7 +26,7 @@ import net.minecraft.world.level.biome.Climate;
 import java.util.Arrays;
 import java.util.List;
 
-public class ParameterUtils
+public class MyntExpandedParameterUtils
 {
     /**
      * Builds a list of parameter points based on a list of parameters.
