@@ -4,7 +4,6 @@ out
 *.iml
 *.idea
 
-.idea
 
 eclipse
 run
@@ -18,3 +17,5 @@ MyntCrypto.java
 
 build
 .gradle
+
+/.idea/
