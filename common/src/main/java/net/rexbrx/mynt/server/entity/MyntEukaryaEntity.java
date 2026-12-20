@@ -1,6 +1,7 @@
 // created by RexBRX
 //
 // common entity class used by my mods
+// this shit will be the base for my entities
 
 package net.rexbrx.mynt.server.entity;
 
@@ -13,8 +14,6 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 public abstract class MyntEukaryaEntity extends Animal {
-    //public IDomainClassification MYNTDOMAIN;
-    //public IDomainClassification getClassfication() {return this.MYNTDOMAIN;}
 
     public MyntEukaryaEntity(EntityType<? extends Animal> type, Level level) {
         super(type, level);
