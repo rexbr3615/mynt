@@ -1,21 +1,15 @@
 package net.rexbrx.mynt.neoforge;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 
 import net.neoforged.fml.loading.FMLLoader;
-import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.rexbrx.mynt.Mynt;
 import net.rexbrx.mynt.athena.impl.client.DefaultModels;
+import net.rexbrx.mynt.server.entity.attribute.AnimalLibAttributes;
 import net.rexbrx.mynt.geckolib.GeckoLibConstants;
 import net.rexbrx.mynt.geckolib.network.GeckoLibNetworkingNeoForge;
 import net.rexbrx.mynt.morehitboxes.MoreHitboxesMod;
@@ -23,7 +17,11 @@ import net.rexbrx.mynt.morehitboxes.internal.GeckoLibEvents;
 import net.rexbrx.mynt.morehitboxes.network.NetworkRegistry;
 import net.rexbrx.mynt.neoforge.client.MyntNeoForgeClient;
 import org.jetbrains.annotations.ApiStatus;
-
+import net.rexbrx.mynt.server.entity.registry.AnimalRegistrar;
+/**
+ * Entrada do mod da biblioteca. Registra apenas o que e global (atributos customizados).
+ * Tudo o mais e registrado pelo mod consumidor via {@link AnimalRegistrar}.
+ */
 @ApiStatus.Internal
 @Mod(Mynt.ID)
 public final class MyntNeoForge {
@@ -37,7 +35,7 @@ public final class MyntNeoForge {
         GeckoLibConstants.init();
 
         // --- change the way that shit is initialized later ;) ---
-
+        AnimalLibAttributes.REGISTER.register(modEventBus);
 
         // --- Mynt ---
         if (FMLLoader.getDist().isClient()) {
