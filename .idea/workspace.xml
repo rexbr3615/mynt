@@ -5,7 +5,47 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="04f3cee3-cc32-4e9d-8bf4-661b2832c4fc" name="Changes" comment="add shit">
+      <change afterPath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/server/entity/attribute/AnimalAttributeOverrides.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/server/entity/attribute/AnimalStat.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/server/entity/attribute/AnimalStats.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/server/entity/client/AnimalTextureCache.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/server/entity/core/AgeStage.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/server/entity/core/AgeStageSpec.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/server/entity/core/AnimalTextures.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/server/entity/core/GrowthSpec.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/server/entity/core/TextureSpec.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/server/entity/geckolib/AnimalGeoModel.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.architectury-transformer/debug.log" beforeDir="false" afterPath="$PROJECT_DIR$/.architectury-transformer/debug.log" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/8.14/checksums/checksums.lock" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/8.14/checksums/checksums.lock" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/8.14/checksums/md5-checksums.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/8.14/checksums/md5-checksums.bin" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/8.14/checksums/sha1-checksums.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/8.14/checksums/sha1-checksums.bin" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/8.14/executionHistory/executionHistory.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/8.14/executionHistory/executionHistory.bin" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/8.14/executionHistory/executionHistory.lock" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/8.14/executionHistory/executionHistory.lock" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/8.14/fileHashes/fileHashes.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/8.14/fileHashes/fileHashes.bin" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/8.14/fileHashes/fileHashes.lock" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/8.14/fileHashes/fileHashes.lock" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/8.14/fileHashes/resourceHashesCache.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/8.14/fileHashes/resourceHashesCache.bin" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/buildOutputCleanup/buildOutputCleanup.lock" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/buildOutputCleanup/buildOutputCleanup.lock" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/buildOutputCleanup/outputFiles.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/buildOutputCleanup/outputFiles.bin" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/file-system.probe" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/file-system.probe" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/build/reports/problems/problems-report.html" beforeDir="false" afterPath="$PROJECT_DIR$/build/reports/problems/problems-report.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/.gradle/.architectury-transformer/debug.log" beforeDir="false" afterPath="$PROJECT_DIR$/common/.gradle/.architectury-transformer/debug.log" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/build/tmp/compileJava/previous-compilation-data.bin" beforeDir="false" afterPath="$PROJECT_DIR$/common/build/tmp/compileJava/previous-compilation-data.bin" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/model/DefaultedGeoModel.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/geckolib/model/DefaultedGeoModel.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/src/main/resources/META-INF/accesstransformer.cfg" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/src/main/resources/META-INF/accesstransformer.cfg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/src/main/resources/mynt.accesswidener" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/resources/mynt.accesswidener" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/src/main/resources/mynt.txt" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/resources/mynt.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/gradle.properties" beforeDir="false" afterPath="$PROJECT_DIR$/gradle.properties" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/neoforge/.gradle/architectury/.properties" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/.gradle/architectury/.properties" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/neoforge/.gradle/architectury/.transforms" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/.gradle/architectury/.transforms" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/neoforge/build/classes/java/main/net/rexbrx/mynt/neoforge/MyntNeoForge.class" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/build/classes/java/main/net/rexbrx/mynt/neoforge/MyntNeoForge.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/neoforge/build/resources/main/META-INF/neoforge.mods.toml" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/build/resources/main/META-INF/neoforge.mods.toml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/neoforge/build/tmp/compileJava/previous-compilation-data.bin" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/build/tmp/compileJava/previous-compilation-data.bin" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/neoforge/MyntNeoForge.java" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/neoforge/MyntNeoForge.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/server/entity/attribute/AnimalAttributeBuilder.java" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/server/entity/attribute/AnimalAttributeBuilder.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/server/entity/core/AnimalBase.java" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/server/entity/core/AnimalBase.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/server/entity/core/AnimalSpec.java" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/server/entity/core/AnimalSpec.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/server/entity/geckolib/GeoAnimalRenderer.java" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/server/entity/geckolib/GeoAnimalRenderer.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -40,6 +80,11 @@
                 <item name="mynt" type="f1a62948:ProjectNode" />
                 <item name="Tasks" type="e4a08cd1:TasksNode" />
                 <item name="build" type="c8890929:TasksNode$1" />
+              </path>
+              <path>
+                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
+                <item name="mynt" type="f1a62948:ProjectNode" />
+                <item name="Run Configurations" type="7b0102dc:RunConfigurationsNode" />
               </path>
             </expand>
             <select />
@@ -86,93 +131,75 @@
   <component name="ProjectViewState">
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;ASKED_MARK_IGNORED_FILES_AS_EXCLUDED&quot;: &quot;true&quot;,
-    &quot;Gradle.mynt [:common:build].executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.mynt [:common:classes].executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.mynt [:common:generatePomFileForMavenJavaPublication].executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.mynt [:common:publishToMavenLocal].executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.mynt [:common:publish].executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.mynt [:fabric:build].executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.mynt [:fabric:classes].executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.mynt [:fabric:publishToMavenLocal].executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.mynt [:neoforge:build].executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.mynt [:neoforge:classes].executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.mynt [:neoforge:publishToMavenLocal].executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.mynt [:neoforge:publish].executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.mynt [assemble].executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.mynt [buildDependents].executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.mynt [build].executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.mynt [classes].executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.mynt [clean].executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.mynt [generateMetadataFileForMavenJavaPublication].executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.mynt [generatePomFileForMavenJavaPublication].executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.mynt [generatePomFileForMavenPublication].executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.mynt [publishAllPublicationsToMavenCentralRepository].executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.mynt [publishAndReleaseToMavenCentral].executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.mynt [publishToMavenCentral].executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.mynt [publishToMavenLocal].executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.mynt [publish].executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.mynt [testClasses].executor&quot;: &quot;Run&quot;,
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
-    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;Dev/4.X&quot;,
-    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;C:/Users/guilherme/IdeaProjects/mynt/neoforge/src/main/java/net/rexbrx/mynt/server/entity/pathing&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;project.structure.last.edited&quot;: &quot;Project&quot;,
-    &quot;project.structure.proportion&quot;: &quot;0.0&quot;,
-    &quot;project.structure.side.proportion&quot;: &quot;0.2&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;configurable.group.tools&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ASKED_MARK_IGNORED_FILES_AS_EXCLUDED": "true",
+    "Gradle.mynt [:common:build].executor": "Run",
+    "Gradle.mynt [:common:classes].executor": "Run",
+    "Gradle.mynt [:common:generatePomFileForMavenJavaPublication].executor": "Run",
+    "Gradle.mynt [:common:publishToMavenLocal].executor": "Run",
+    "Gradle.mynt [:common:publish].executor": "Run",
+    "Gradle.mynt [:fabric:build].executor": "Run",
+    "Gradle.mynt [:fabric:classes].executor": "Run",
+    "Gradle.mynt [:fabric:publishToMavenLocal].executor": "Run",
+    "Gradle.mynt [:neoforge:build].executor": "Run",
+    "Gradle.mynt [:neoforge:classes].executor": "Run",
+    "Gradle.mynt [:neoforge:dev.architectury.transformer.TransformerRuntime.main()].executor": "Run",
+    "Gradle.mynt [:neoforge:publishToMavenLocal].executor": "Run",
+    "Gradle.mynt [:neoforge:publish].executor": "Run",
+    "Gradle.mynt [assemble].executor": "Run",
+    "Gradle.mynt [buildDependents].executor": "Run",
+    "Gradle.mynt [buildEnvironment].executor": "Run",
+    "Gradle.mynt [buildNeeded].executor": "Run",
+    "Gradle.mynt [build].executor": "Run",
+    "Gradle.mynt [classes].executor": "Run",
+    "Gradle.mynt [clean].executor": "Run",
+    "Gradle.mynt [compileJava].executor": "Run",
+    "Gradle.mynt [dependencies].executor": "Run",
+    "Gradle.mynt [downloadAssets].executor": "Run",
+    "Gradle.mynt [generateMetadataFileForMavenJavaPublication].executor": "Run",
+    "Gradle.mynt [generatePomFileForMavenJavaPublication].executor": "Run",
+    "Gradle.mynt [generatePomFileForMavenPublication].executor": "Run",
+    "Gradle.mynt [publishAllPublicationsToMavenCentralRepository].executor": "Run",
+    "Gradle.mynt [publishAndReleaseToMavenCentral].executor": "Run",
+    "Gradle.mynt [publishToMavenCentral].executor": "Run",
+    "Gradle.mynt [publishToMavenLocal].executor": "Run",
+    "Gradle.mynt [publish].executor": "Run",
+    "Gradle.mynt [sourcesJar].executor": "Run",
+    "Gradle.mynt [testClasses].executor": "Run",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "codeWithMe.voiceChat.enabledByDefault": "false",
+    "git-widget-placeholder": "Dev/4.X",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "C:/Users/guilherme/IdeaProjects/mynt/neoforge/src/main/java/net/rexbrx/mynt/server/entity/core",
+    "nodejs_package_manager_path": "npm",
+    "project.structure.last.edited": "Project",
+    "project.structure.proportion": "0.0",
+    "project.structure.side.proportion": "0.2",
+    "settings.editor.selected.configurable": "configurable.group.tools"
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
-      <recent name="C:\Users\guilherme\IdeaProjects\mynt\neoforge\src\main\java\net\rexbrx\mynt\server\entity\pathing" />
       <recent name="C:\Users\guilherme\IdeaProjects\mynt\neoforge\src\main\java\net\rexbrx\mynt\server\entity\core" />
+      <recent name="C:\Users\guilherme\IdeaProjects\mynt\neoforge\src\main\java\net\rexbrx\mynt\server\entity\client" />
+      <recent name="C:\Users\guilherme\IdeaProjects\mynt\neoforge\src\main\java\net\rexbrx\mynt\server\entity\attribute" />
+      <recent name="C:\Users\guilherme\IdeaProjects\mynt\neoforge\src\main\java\net\rexbrx\mynt\server\entity\pathing" />
       <recent name="C:\Users\guilherme\IdeaProjects\mynt\neoforge\src\main\java\net\rexbrx\mynt\server\entity" />
-      <recent name="C:\Users\guilherme\IdeaProjects\mynt\common\src\main\resources\data\mynt\tags" />
-      <recent name="C:\Users\guilherme\IdeaProjects\mynt\common\src\main\resources\data\mynt" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="C:\Users\guilherme\IdeaProjects\mynt\neoforge\src\main\resources\META-INF" />
+      <recent name="C:\Users\guilherme\IdeaProjects\mynt\neoforge\src\main\resources" />
       <recent name="C:\Users\guilherme\IdeaProjects\mynt\common\src\main\resources" />
       <recent name="C:\Users\guilherme\IdeaProjects\mynt\common\src\main\java\net\rexbrx\mynt" />
       <recent name="C:\Users\guilherme\IdeaProjects\mynt\common\src\main\resources\assets\mynt\textures" />
-      <recent name="C:\Users\guilherme\IdeaProjects\mynt\common\src\main\resources\assets\mynt\textures\life\other" />
-      <recent name="C:\Users\guilherme\IdeaProjects\mynt\common\src\main\resources\assets\mynt\textures\life\metazoa" />
     </key>
   </component>
-  <component name="RunManager" selected="Gradle.mynt [build]">
-    <configuration name="mynt [:fabric:build]" type="GradleRunConfiguration" factoryName="Gradle" temporary="true">
-      <ExternalSystemSettings>
-        <option name="executionName" />
-        <option name="externalProjectPath" value="$PROJECT_DIR$" />
-        <option name="externalSystemIdString" value="GRADLE" />
-        <option name="scriptParameters" />
-        <option name="taskDescriptions">
-          <list />
-        </option>
-        <option name="taskNames">
-          <list>
-            <option value=":fabric:build" />
-          </list>
-        </option>
-        <option name="vmOptions" />
-      </ExternalSystemSettings>
-      <ExternalSystemDebugServerProcess>true</ExternalSystemDebugServerProcess>
-      <ExternalSystemReattachDebugProcess>true</ExternalSystemReattachDebugProcess>
-      <ExternalSystemDebugDisabled>false</ExternalSystemDebugDisabled>
-      <DebugAllEnabled>false</DebugAllEnabled>
-      <RunAsTest>false</RunAsTest>
-      <GradleProfilingDisabled>false</GradleProfilingDisabled>
-      <GradleCoverageDisabled>false</GradleCoverageDisabled>
-      <method v="2" />
-    </configuration>
+  <component name="RunManager" selected="Gradle.mynt [classes]">
     <configuration name="mynt [build]" type="GradleRunConfiguration" factoryName="Gradle" temporary="true">
       <ExternalSystemSettings>
         <option name="executionName" />
@@ -223,7 +250,7 @@
       <GradleCoverageDisabled>false</GradleCoverageDisabled>
       <method v="2" />
     </configuration>
-    <configuration name="mynt [clean]" type="GradleRunConfiguration" factoryName="Gradle" temporary="true">
+    <configuration name="mynt [compileJava]" type="GradleRunConfiguration" factoryName="Gradle" temporary="true">
       <ExternalSystemSettings>
         <option name="executionName" />
         <option name="externalProjectPath" value="$PROJECT_DIR$" />
@@ -234,7 +261,7 @@
         </option>
         <option name="taskNames">
           <list>
-            <option value="clean" />
+            <option value="compileJava" />
           </list>
         </option>
         <option name="vmOptions" />
@@ -248,7 +275,7 @@
       <GradleCoverageDisabled>false</GradleCoverageDisabled>
       <method v="2" />
     </configuration>
-    <configuration name="mynt [testClasses]" type="GradleRunConfiguration" factoryName="Gradle" temporary="true">
+    <configuration name="mynt [dependencies]" type="GradleRunConfiguration" factoryName="Gradle" temporary="true">
       <ExternalSystemSettings>
         <option name="executionName" />
         <option name="externalProjectPath" value="$PROJECT_DIR$" />
@@ -259,7 +286,32 @@
         </option>
         <option name="taskNames">
           <list>
-            <option value="testClasses" />
+            <option value="dependencies" />
+          </list>
+        </option>
+        <option name="vmOptions" />
+      </ExternalSystemSettings>
+      <ExternalSystemDebugServerProcess>true</ExternalSystemDebugServerProcess>
+      <ExternalSystemReattachDebugProcess>true</ExternalSystemReattachDebugProcess>
+      <ExternalSystemDebugDisabled>false</ExternalSystemDebugDisabled>
+      <DebugAllEnabled>false</DebugAllEnabled>
+      <RunAsTest>false</RunAsTest>
+      <GradleProfilingDisabled>false</GradleProfilingDisabled>
+      <GradleCoverageDisabled>false</GradleCoverageDisabled>
+      <method v="2" />
+    </configuration>
+    <configuration name="mynt [downloadAssets]" type="GradleRunConfiguration" factoryName="Gradle" temporary="true">
+      <ExternalSystemSettings>
+        <option name="executionName" />
+        <option name="externalProjectPath" value="$PROJECT_DIR$" />
+        <option name="externalSystemIdString" value="GRADLE" />
+        <option name="scriptParameters" />
+        <option name="taskDescriptions">
+          <list />
+        </option>
+        <option name="taskNames">
+          <list>
+            <option value="downloadAssets" />
           </list>
         </option>
         <option name="vmOptions" />
@@ -275,11 +327,11 @@
     </configuration>
     <recent_temporary>
       <list>
-        <item itemvalue="Gradle.mynt [build]" />
         <item itemvalue="Gradle.mynt [classes]" />
-        <item itemvalue="Gradle.mynt [testClasses]" />
-        <item itemvalue="Gradle.mynt [clean]" />
-        <item itemvalue="Gradle.mynt [:fabric:build]" />
+        <item itemvalue="Gradle.mynt [build]" />
+        <item itemvalue="Gradle.mynt [compileJava]" />
+        <item itemvalue="Gradle.mynt [downloadAssets]" />
+        <item itemvalue="Gradle.mynt [dependencies]" />
       </list>
     </recent_temporary>
   </component>
@@ -298,14 +350,6 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1784954730231</updated>
-    </task>
-    <task id="LOCAL-00002" summary="rewrite it">
-      <option name="closed" value="true" />
-      <created>1788915899529</created>
-      <option name="number" value="00002" />
-      <option name="presentableId" value="LOCAL-00002" />
-      <option name="project" value="LOCAL" />
-      <updated>1788915899529</updated>
     </task>
     <task id="LOCAL-00003" summary="a">
       <option name="closed" value="true" />
@@ -691,7 +735,15 @@
       <option name="project" value="LOCAL" />
       <updated>1797828814561</updated>
     </task>
-    <option name="localTasksCounter" value="51" />
+    <task id="LOCAL-00051" summary="add shit">
+      <option name="closed" value="true" />
+      <created>1797862354550</created>
+      <option name="number" value="00051" />
+      <option name="presentableId" value="LOCAL-00051" />
+      <option name="project" value="LOCAL" />
+      <updated>1797862354551</updated>
+    </task>
+    <option name="localTasksCounter" value="52" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">

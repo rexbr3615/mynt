@@ -2,6 +2,7 @@ package net.rexbrx.mynt.geckolib.model;
 
 import net.minecraft.resources.ResourceLocation;
 import net.rexbrx.mynt.geckolib.animatable.GeoAnimatable;
+import net.rexbrx.mynt.geckolib.cache.GeckoLibCache;
 
 /**
  * Defaulted model class for GeckoLib models
@@ -12,6 +13,7 @@ import net.rexbrx.mynt.geckolib.animatable.GeoAnimatable;
  */
 public abstract class DefaultedGeoModel<T extends GeoAnimatable> extends GeoModel<T> {
 	private ResourceLocation modelPath;
+	private ResourceLocation myntModelPath;
 	private ResourceLocation texturePath;
 	private ResourceLocation animationsPath;
 
@@ -29,6 +31,7 @@ public abstract class DefaultedGeoModel<T extends GeoAnimatable> extends GeoMode
 	 */
 	public DefaultedGeoModel(ResourceLocation assetSubpath) {
 		this.modelPath = buildFormattedModelPath(assetSubpath);
+		this.myntModelPath = buildFormattedMyntModelPath(assetSubpath);
 		this.texturePath = buildFormattedTexturePath(assetSubpath);
 		this.animationsPath = buildFormattedAnimationPath(assetSubpath);
 	}
@@ -40,6 +43,7 @@ public abstract class DefaultedGeoModel<T extends GeoAnimatable> extends GeoMode
 	 */
 	public DefaultedGeoModel<T> withAltModel(ResourceLocation altPath) {
 		this.modelPath = buildFormattedModelPath(altPath);
+		this.myntModelPath = buildFormattedMyntModelPath(altPath);
 
 		return this;
 	}
@@ -74,6 +78,10 @@ public abstract class DefaultedGeoModel<T extends GeoAnimatable> extends GeoMode
 	 */
 	public ResourceLocation buildFormattedModelPath(ResourceLocation basePath) {
 		return basePath.withPath("mynt/abs/geometry/" + subtype() + "/" + basePath.getPath() + ".geo.json");
+	}
+
+	public ResourceLocation buildFormattedMyntModelPath(ResourceLocation basePath) {
+		return basePath.withPath("mynt/abs/geometry/" + subtype() + "/" + basePath.getPath() + ".myntmodel");
 	}
 
 	/**
@@ -112,6 +120,9 @@ public abstract class DefaultedGeoModel<T extends GeoAnimatable> extends GeoMode
 
 	@Override
 	public ResourceLocation getModelResource(T animatable) {
+		if (GeckoLibCache.getBakedModels().containsKey(this.myntModelPath))
+			return this.myntModelPath;
+
 		return this.modelPath;
 	}
 

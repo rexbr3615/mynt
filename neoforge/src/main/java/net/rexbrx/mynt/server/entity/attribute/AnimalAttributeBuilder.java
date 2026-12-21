@@ -26,8 +26,10 @@ public final class AnimalAttributeBuilder {
     private AnimalAttributeBuilder() {}
 
     public static AnimalAttributeBuilder create() {
+        // ATTACK_DAMAGE/ATTACK_SPEED sempre presentes: assim qualquer animal pode ter esses
+        // atributos modificados (codigo/datapack) mesmo sem atacar.
         return new AnimalAttributeBuilder()
-                .health(10).speed(0.25).followRange(16)
+                .health(10).speed(0.25).followRange(16).attackDamage(2).attackSpeed(4)
                 .panicSpeed(1.5).wanderRadius(16).sightRange(12).herdSpacing(6);
     }
 
@@ -64,6 +66,8 @@ public final class AnimalAttributeBuilder {
     public AnimalAttributeBuilder flyingSpeed(double v)         { return with(Attributes.FLYING_SPEED, v); }
     public AnimalAttributeBuilder followRange(double v)         { return with(Attributes.FOLLOW_RANGE, v); }
     public AnimalAttributeBuilder attackDamage(double v)        { return with(Attributes.ATTACK_DAMAGE, v); }
+    public AnimalAttributeBuilder attackSpeed(double v)         { return with(Attributes.ATTACK_SPEED, v); }
+    public AnimalAttributeBuilder armorToughness(double v)      { return with(Attributes.ARMOR_TOUGHNESS, v); }
     public AnimalAttributeBuilder attackKnockback(double v)     { return with(Attributes.ATTACK_KNOCKBACK, v); }
     public AnimalAttributeBuilder knockbackResistance(double v) { return with(Attributes.KNOCKBACK_RESISTANCE, v); }
     public AnimalAttributeBuilder armor(double v)               { return with(Attributes.ARMOR, v); }
@@ -74,11 +78,16 @@ public final class AnimalAttributeBuilder {
     public AnimalAttributeBuilder gravity(double v)             { return with(Attributes.GRAVITY, v); }
     public AnimalAttributeBuilder waterEfficiency(double v)     { return with(Attributes.WATER_MOVEMENT_EFFICIENCY, v); }
 
-    // ---------- Mynt ----------
+    // ---------- AnimalLib ----------
     public AnimalAttributeBuilder panicSpeed(double v)   { return with(AnimalLibAttributes.PANIC_SPEED, v); }
     public AnimalAttributeBuilder wanderRadius(double v) { return with(AnimalLibAttributes.WANDER_RADIUS, v); }
     public AnimalAttributeBuilder sightRange(double v)   { return with(AnimalLibAttributes.SIGHT_RANGE, v); }
     public AnimalAttributeBuilder herdSpacing(double v)  { return with(AnimalLibAttributes.HERD_SPACING, v); }
+
+    /** Qualquer {@link AnimalStat}. */
+    public AnimalAttributeBuilder stat(AnimalStat stat, double value) {
+        return with(stat.holder(), value);
+    }
 
     /** Qualquer atributo (vanilla ou de outro mod). */
     public AnimalAttributeBuilder with(Holder<Attribute> attribute, double value) {

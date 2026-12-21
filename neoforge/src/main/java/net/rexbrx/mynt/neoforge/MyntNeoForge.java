@@ -9,6 +9,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.rexbrx.mynt.Mynt;
 import net.rexbrx.mynt.athena.impl.client.DefaultModels;
+import net.rexbrx.mynt.server.entity.attribute.AnimalAttributeOverrides;
 import net.rexbrx.mynt.server.entity.attribute.AnimalLibAttributes;
 import net.rexbrx.mynt.geckolib.GeckoLibConstants;
 import net.rexbrx.mynt.geckolib.network.GeckoLibNetworkingNeoForge;
@@ -36,6 +37,7 @@ public final class MyntNeoForge {
 
         // --- change the way that shit is initialized later ;) ---
         AnimalLibAttributes.REGISTER.register(modEventBus);
+        NeoForge.EVENT_BUS.addListener(AnimalAttributeOverrides::onAddReloadListeners);
 
         // --- Mynt ---
         if (FMLLoader.getDist().isClient()) {

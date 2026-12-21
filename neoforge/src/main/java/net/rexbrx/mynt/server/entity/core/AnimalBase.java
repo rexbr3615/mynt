@@ -28,6 +28,8 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.*;
@@ -56,6 +58,7 @@ import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.rexbrx.mynt.server.entity.MyntEukaryaEntity;
 import net.rexbrx.mynt.server.entity.attribute.AnimalAttributeHelper;
+import net.rexbrx.mynt.server.entity.attribute.AnimalAttributeOverrides;
 import net.rexbrx.mynt.server.entity.attribute.AnimalGenes;
 import net.rexbrx.mynt.server.entity.attribute.AnimalLibAttributes;
 import net.rexbrx.mynt.server.entity.data.AnimalCondition;
@@ -91,6 +94,13 @@ public abstract class AnimalBase extends MyntEukaryaEntity {
             SynchedEntityData.defineId(AnimalBase.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> DATA_CARCASS =
             SynchedEntityData.defineId(AnimalBase.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Float> DATA_SIZE =
+            SynchedEntityData.defineId(AnimalBase.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Byte> DATA_AGE_STAGE =
+            SynchedEntityData.defineId(AnimalBase.class, EntityDataSerializers.BYTE);
+
+    /** Intervalo entre passos de crescimento (ticks), como no Prelude. */
+    private static final int GROWTH_INTERVAL_TICKS = 20;
 
     private static final ResourceLocation BABY_HEALTH = MyntIdentifier.fromMyntNamespaceAndPath("baby_health");
     private static final ResourceLocation BABY_SPEED = MyntIdentifier.fromMyntNamespaceAndPath("baby_speed");
@@ -102,6 +112,9 @@ public abstract class AnimalBase extends MyntEukaryaEntity {
     private int carcassAge;
     private float carcassMeat;
     private int carcassClientTicks;
+    private int appliedOverrides = -1;
+    private float appliedGrowthProgress = -1F;
+    private int adultTicks;
     private final List<TimedModifier> timedModifiers = new ArrayList<>();
 
     protected AnimalBase(EntityType<? extends AnimalBase> type, Level level) {
@@ -128,12 +141,21 @@ public abstract class AnimalBase extends MyntEukaryaEntity {
         builder.define(DATA_PERSONALITY, (byte) spec.personality().ordinal());
         builder.define(DATA_PURITY, (byte) spec.purity().ordinal());
         builder.define(DATA_CARCASS, (byte) 0);
+        builder.define(DATA_SIZE, spec.growth() != null ? spec.growth().finalSize() : 1.0F);
+        builder.define(DATA_AGE_STAGE, (byte) AgeStage.ADULT.ordinal());
     }
 
     public AnimalSex getSex()            { return AnimalSex.byId(entityData.get(DATA_SEX)); }
     public void setSex(AnimalSex sex)    { entityData.set(DATA_SEX, (byte) sex.ordinal()); }
     public int getVariant()              { return entityData.get(DATA_VARIANT); }
     public void setVariant(int variant)  { entityData.set(DATA_VARIANT, Math.max(0, variant)); }
+
+    /** "" para a variante padrao (a textura normal nao tem sufixo); senao o nome (ex.: "albino"). */
+    public String getVariantName() {
+        int v = getVariant();
+        List<String> names = getSpec().variantNames();
+        return v <= 0 || v > names.size() ? "" : names.get(v - 1);
+    }
 
     public AnimalPersonality getPersonality() { return AnimalPersonality.byId(entityData.get(DATA_PERSONALITY)); }
     public void setPersonality(AnimalPersonality p) { entityData.set(DATA_PERSONALITY, (byte) p.ordinal()); }
@@ -181,6 +203,168 @@ public abstract class AnimalBase extends MyntEukaryaEntity {
                 yield !active;
             }
         };
+    }
+
+    // ================================================================== crescimento / fases de vida
+    // (portado do PreludeEntity: o tamanho sincronizado e a unica fonte da verdade; dele derivam
+    //  getScale() -> hitbox/olhos/render, getGrowthProgress() -> atributos e getAgeStage() -> textura)
+
+    public boolean isGrowthEnabled() { return getSpec().growth() != null; }
+
+    /** Tamanho adulto (tambem a escala do modelo). 1.0 se o crescimento esta desligado. */
+    public float getFinalSize() {
+        GrowthSpec g = getSpec().growth();
+        return g == null ? 1.0F : g.finalSize();
+    }
+
+    /** Tamanho ao nascer. */
+    public float getInitialSize() {
+        GrowthSpec g = getSpec().growth();
+        return g == null ? 1.0F : g.initialSize();
+    }
+
+    public float getSyncedSize() {
+        float size = entityData.get(DATA_SIZE);
+        return size < 0F ? getFinalSize() : size;   // sentinela -1 => adulto
+    }
+
+    /** Passo de crescimento por 100 ticks (compat. com o Prelude). */
+    public float growth() {
+        GrowthSpec g = getSpec().growth();
+        return g == null ? 0F : (g.finalSize() - g.initialSize()) / (Math.max(1, g.growthTicks()) / 100F);
+    }
+
+    /** 0.0 = recem-nascido, 1.0 = adulto completo (sem crescimento: sempre 1). */
+    public float getGrowthProgress() {
+        float range = getFinalSize() - getInitialSize();
+        if (!isGrowthEnabled() || range <= 0F) return 1F;
+        return Mth.clamp((getSyncedSize() - getInitialSize()) / range, 0F, 1F);
+    }
+
+    /** Unico ponto de escrita do tamanho (servidor). O resto reage em onSyncedDataUpdated. */
+    public void setGrowthSize(float size) {
+        if (!isGrowthEnabled()) return;
+        entityData.set(DATA_SIZE, Mth.clamp(size, getInitialSize(), getFinalSize()));
+    }
+
+    /** Escala do MODELO (= tamanho final). O renderer da lib multiplica por isto. */
+    public float getModelScale() {
+        return isGrowthEnabled() ? getFinalSize() : 1.0F;
+    }
+
+    /** Hook: ex. 0.5F com fome, 0F para pausar o crescimento. */
+    protected float getGrowthSpeedMultiplier() { return 1.0F; }
+
+    /** Atributos que crescem junto. Sobrescreva para mudar por especie/instancia. */
+    protected List<GrowthSpec.Stat> getGrowthStats() {
+        GrowthSpec g = getSpec().growth();
+        return g == null ? List.of() : g.stats();
+    }
+
+    /**
+     * Escala (hitbox, altura dos olhos, render) = tamanhoAtual / tamanhoFinal x atributo SCALE
+     * (/attribute scale continua funcionando).
+     */
+    @Override
+    public float getScale() {
+        GrowthSpec g = getSpec().growth();
+        if (g == null || g.finalSize() <= 0F) return super.getScale();
+        float ratio = Math.max(getSyncedSize() / g.finalSize(), 0.01F);
+        return ratio * (float) getAttributeValue(Attributes.SCALE);
+    }
+
+    /** Hitbox: tipo (adulto) x escala; deitada se for carcaca. */
+    @Override
+    public EntityDimensions getDimensions(Pose pose) {
+        EntityDimensions dims = getType().getDimensions().scale(getScale());
+        return isCarcass() ? carcassDimensions(dims) : dims;
+    }
+
+    /**
+     * Hook: as dimensoes mudaram (tamanho ou carcaca) - roda nos DOIS lados. Use para atualizar
+     * multi-hitboxes. ATENCAO: pode rodar durante o super(); proteja campos da subclasse contra null:
+     * <pre>{@code
+     * if (hitboxData != null)
+     *     for (MultiPart<?> part : getEntityHitboxData().getCustomParts()) part.getEntity().refreshDimensions();
+     * }</pre>
+     */
+    protected void onDimensionsChanged() {}
+
+    public AgeStage getAgeStage() { return AgeStage.byId(entityData.get(DATA_AGE_STAGE)); }
+
+    /** Fase atual calculada pelo servidor (sincronizada). Equivale ao CalcAge() do Prelude. */
+    protected AgeStage computeAgeStage() {
+        AgeStageSpec a = getSpec().ageStages();
+        AgeStage stage;
+        if (!isGrowthEnabled()) {
+            stage = super.isBaby() ? AgeStage.JUVENILE : AgeStage.ADULT;
+        } else {
+            float p = getGrowthProgress();
+            stage = p < a.juvenileAt() ? AgeStage.HATCHLING
+                    : p < a.subadultAt() ? AgeStage.JUVENILE
+                      : p < a.adultAt() ? AgeStage.SUBADULT : AgeStage.ADULT;
+        }
+        if (stage == AgeStage.ADULT && a.elderAfterTicks() > 0 && adultTicks >= a.elderAfterTicks()) {
+            stage = AgeStage.ELDER;
+        }
+        return stage;
+    }
+
+    private void refreshAgeStage() {
+        AgeStage next = computeAgeStage();
+        if (next != getAgeStage()) entityData.set(DATA_AGE_STAGE, (byte) next.ordinal());
+    }
+
+    /** Com crescimento ligado, "filhote" = HATCHLING ou JUVENILE (vanilla usava a idade). */
+    @Override
+    public boolean isBaby() {
+        if (!isGrowthEnabled()) return super.isBaby();
+        AgeStage stage = getAgeStage();
+        return stage == AgeStage.HATCHLING || stage == AgeStage.JUVENILE;
+    }
+
+    @Override
+    public void setBaby(boolean baby) {
+        if (isGrowthEnabled()) {
+            setGrowthSize(baby ? getInitialSize() : getFinalSize());
+            refreshAgeStage();
+        } else {
+            setAge(baby ? -getSpec().growUpTicks() : 0);
+        }
+    }
+
+    private void tickGrowth() {
+        GrowthSpec g = getSpec().growth();
+        if (g == null) return;
+        if (tickCount == 1) applyGrowthStats(true);
+        if (tickCount % GROWTH_INTERVAL_TICKS != 0) return;
+
+        float current = getSyncedSize();
+        if (current >= g.finalSize()) return;
+        float step = (g.finalSize() - g.initialSize()) * GROWTH_INTERVAL_TICKS
+                / Math.max(1, g.growthTicks()) * getGrowthSpeedMultiplier();
+        setGrowthSize(current + step);
+    }
+
+    /** Aplica os modificadores de atributo conforme o progresso. So servidor; o vanilla sincroniza. */
+    protected void applyGrowthStats(boolean force) {
+        if (level().isClientSide || !isGrowthEnabled()) return;
+
+        float progress = getGrowthProgress();
+        if (!force && Math.abs(progress - appliedGrowthProgress) < 0.005F && progress < 1F) return;
+        appliedGrowthProgress = progress;
+
+        float healthRatio = getMaxHealth() > 0F ? getHealth() / getMaxHealth() : 1F;
+        for (GrowthSpec.Stat stat : getGrowthStats()) {
+            AttributeInstance instance = getAttribute(stat.attribute());
+            if (instance == null) continue;   // a especie nao tem esse atributo
+            double multiplier = Mth.lerp(progress, stat.atBirth(), 1F);
+            instance.addOrUpdateTransientModifier(new AttributeModifier(
+                    stat.id(), multiplier - 1.0D, Operation.ADD_MULTIPLIED_TOTAL));
+        }
+        if (isAlive() && !isCarcass()) {          // mantem a mesma % de vida ao mudar a vida maxima
+            setHealth(Mth.clamp(healthRatio * getMaxHealth(), 0.5F, getMaxHealth()));
+        }
     }
 
     // ================================================================== fome
@@ -390,7 +574,7 @@ public abstract class AnimalBase extends MyntEukaryaEntity {
 
     @Override
     public boolean canFallInLove() {
-        return !isCarcass() && super.canFallInLove();
+        return !isCarcass() && !isBaby() && super.canFallInLove();
     }
 
     @Override
@@ -427,11 +611,6 @@ public abstract class AnimalBase extends MyntEukaryaEntity {
         mate.setAge(cooldown);
     }
 
-    @Override
-    public void setBaby(boolean baby) {
-        setAge(baby ? -getSpec().growUpTicks() : 0);
-    }
-
     // ================================================================== spawn / tracos
 
     @Nullable
@@ -456,6 +635,12 @@ public abstract class AnimalBase extends MyntEukaryaEntity {
         genes.apply(this, spec);
         setHealth(getMaxHealth());
         setHunger(getMaxHunger());
+        if (isGrowthEnabled()) {          // spawn natural = adulto (como no Prelude); sem filhote vanilla por idade
+            setAge(0);
+            setGrowthSize(getFinalSize());
+            applyGrowthStats(true);
+        }
+        refreshAgeStage();
         if (spec.restrictsToHome()) {
             restrictTo(blockPosition(), homeRadius());
         }
@@ -483,6 +668,7 @@ public abstract class AnimalBase extends MyntEukaryaEntity {
         genes.apply(this, spec);
         setHealth(getMaxHealth());
         setHunger(getMaxHunger());
+        refreshAgeStage();
         if (spec.restrictsToHome() && a.hasRestriction()) {
             restrictTo(a.getRestrictCenter(), Math.round(a.getRestrictRadius()));
         }
@@ -510,12 +696,23 @@ public abstract class AnimalBase extends MyntEukaryaEntity {
             if (isCarcass() && carcassClientTicks < CARCASS_FALL_TICKS) carcassClientTicks++;
             return;
         }
+        if (appliedOverrides != AnimalAttributeOverrides.version()) {
+            appliedOverrides = AnimalAttributeOverrides.version();
+            AnimalAttributeOverrides.apply(this);
+        }
         if (isCarcass()) {
             tickCarcass();
             return;
         }
+        tickGrowth();
         tickHunger();
-        if (tickCount % 20 == 0) refreshConditions();
+        if (tickCount % 20 == 0) {
+            if (getSpec().ageStages().elderAfterTicks() > 0 && getGrowthProgress() >= 1F && !super.isBaby()) {
+                adultTicks += 20;
+            }
+            refreshAgeStage();
+            refreshConditions();
+        }
     }
 
     @Override
@@ -528,7 +725,7 @@ public abstract class AnimalBase extends MyntEukaryaEntity {
                 return true;
             });
         }
-        if (isBaby() != wasBaby) {
+        if (!isGrowthEnabled() && isBaby() != wasBaby) {
             wasBaby = isBaby();
             applyBabyModifiers(wasBaby);
         }
@@ -701,12 +898,6 @@ public abstract class AnimalBase extends MyntEukaryaEntity {
                 Math.max(0.3F, base.width() * 0.6F));
     }
 
-    @Override
-    public EntityDimensions getDefaultDimensions(Pose pose) {
-        EntityDimensions base = super.getDefaultDimensions(pose);
-        return isCarcass() ? carcassDimensions(base) : base;
-    }
-
     /** 0..1: quanto o corpo ja tombou (client). Use no renderer: {@code progress * 90} graus em Z. */
     public float getCarcassFallProgress(float partialTick) {
         float t = (carcassClientTicks + partialTick) / (float) CARCASS_FALL_TICKS * 1.6F;
@@ -716,8 +907,16 @@ public abstract class AnimalBase extends MyntEukaryaEntity {
     @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
-        if (DATA_CARCASS.equals(key)) {
+        if (DATA_SIZE.equals(key)) {
+            refreshDimensions();                       // roda no servidor E no cliente
+            onDimensionsChanged();
+            if (!level().isClientSide) {
+                applyGrowthStats(false);
+                refreshAgeStage();
+            }
+        } else if (DATA_CARCASS.equals(key)) {
             refreshDimensions();
+            onDimensionsChanged();
             if (level().isClientSide) {
                 // entidade que acabou de entrar na tela ja caida: sem animacao; transicao ao vivo: anima
                 carcassClientTicks = tickCount <= 1 ? CARCASS_FALL_TICKS : 0;
@@ -766,6 +965,8 @@ public abstract class AnimalBase extends MyntEukaryaEntity {
         tag.putByte("CarcassStage", (byte) getCarcassStage().ordinal());
         tag.putInt("CarcassAge", carcassAge);
         tag.putFloat("CarcassMeat", carcassMeat);
+        tag.putFloat("AnimalSize", getSyncedSize());
+        tag.putInt("AnimalAdultTicks", adultTicks);
         if (hasRestriction()) {
             BlockPos c = getRestrictCenter();
             tag.putIntArray("AnimalHome", new int[] {c.getX(), c.getY(), c.getZ(), Math.round(getRestrictRadius())});
@@ -793,9 +994,15 @@ public abstract class AnimalBase extends MyntEukaryaEntity {
             try { setCondition(AnimalCondition.valueOf(t.getAsString()), true); }
             catch (IllegalArgumentException ignored) { }
         }
+        adultTicks = tag.getInt("AnimalAdultTicks");
+        if (isGrowthEnabled()) {
+            if (tag.contains("AnimalSize")) setGrowthSize(tag.getFloat("AnimalSize"));
+            else if (tag.contains("CurrentSize")) setGrowthSize(tag.getFloat("CurrentSize"));   // mundos do Prelude
+        }
         carcassAge = tag.getInt("CarcassAge");
         carcassMeat = tag.getFloat("CarcassMeat");
         setCarcassStage(CarcassStage.byId(tag.getByte("CarcassStage")));
+        if (!level().isClientSide) refreshAgeStage();
         if (tag.contains("AnimalHome", Tag.TAG_INT_ARRAY)) {
             int[] h = tag.getIntArray("AnimalHome");
             if (h.length == 4) restrictTo(new BlockPos(h[0], h[1], h[2]), h[3]);

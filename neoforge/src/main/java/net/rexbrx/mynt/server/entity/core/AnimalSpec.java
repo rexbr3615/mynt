@@ -1,8 +1,6 @@
 package net.rexbrx.mynt.server.entity.core;
 
-import java.util.Arrays;
-import java.util.LinkedHashMap;
-import java.util.Map;
+import java.util.*;
 import java.util.function.Predicate;
 
 import net.minecraft.core.Holder;
@@ -37,7 +35,7 @@ public final class AnimalSpec {
     private final boolean skittish;
     private final boolean fleesPredators;
     private final Predicate<LivingEntity> extraThreat;
-    private final int variantCount;
+    private final List<String> variantNames;
     private final Map<Holder<Attribute>, Double> geneSpread;
     private final double mutation;
     private final Map<PathType, Float> maluses;
@@ -55,6 +53,10 @@ public final class AnimalSpec {
     @Nullable
     private final CarcassSpec carcass;
     private final float carcassBite;
+    @Nullable
+    private final GrowthSpec growth;
+    private final AgeStageSpec ageStages;
+    private final TextureSpec texture;
 
     private AnimalSpec(Builder b) {
         this.mobility = b.mobility;
@@ -66,7 +68,7 @@ public final class AnimalSpec {
         this.skittish = b.skittish;
         this.fleesPredators = b.fleesPredators;
         this.extraThreat = b.extraThreat;
-        this.variantCount = b.variantCount;
+        this.variantNames = List.copyOf(b.variantNames);
         this.geneSpread = Map.copyOf(b.geneSpread);
         this.mutation = b.mutation;
         this.maluses = Map.copyOf(b.maluses);
@@ -83,6 +85,9 @@ public final class AnimalSpec {
         this.turnSpeed = b.turnSpeed;
         this.carcass = b.carcass;
         this.carcassBite = b.carcassBite;
+        this.growth = b.growth;
+        this.ageStages = b.ageStages;
+        this.texture = b.texture;
     }
 
     public static Builder builder() { return new Builder(); }
@@ -96,7 +101,10 @@ public final class AnimalSpec {
     public boolean skittish()                       { return skittish; }
     public boolean fleesPredators()                 { return fleesPredators; }
     public Predicate<LivingEntity> extraThreat()    { return extraThreat; }
-    public int variantCount()                       { return variantCount; }
+    /** 1 (padrao, sem sufixo) + numero de variantes nomeadas. */
+    public int variantCount()                       { return 1 + variantNames.size(); }
+    /** Nomes das variantes ALEM da padrao (indice 1..n). */
+    public List<String> variantNames()              { return variantNames; }
     public Map<Holder<Attribute>, Double> geneSpread() { return geneSpread; }
     public double mutation()                        { return mutation; }
     public Map<PathType, Float> maluses()           { return maluses; }
@@ -118,6 +126,11 @@ public final class AnimalSpec {
     public CarcassSpec carcass()                    { return carcass; }
     /** Quanto de carne este animal arranca por mordida ao comer carcacas. */
     public float carcassBite()                      { return carcassBite; }
+    /** null = sem crescimento por tamanho (usa a idade vanilla). */
+    @Nullable
+    public GrowthSpec growth()                      { return growth; }
+    public AgeStageSpec ageStages()                 { return ageStages; }
+    public TextureSpec texture()                    { return texture; }
 
     public static final class Builder {
         private Mobility mobility = Mobility.GROUND;
@@ -129,7 +142,7 @@ public final class AnimalSpec {
         private boolean skittish = false;
         private boolean fleesPredators = true;
         private Predicate<LivingEntity> extraThreat = e -> false;
-        private int variantCount = 1;
+        private final List<String> variantNames = new ArrayList<>();
         private final Map<Holder<Attribute>, Double> geneSpread = new LinkedHashMap<>();
         private double mutation = 0.02D;
         private final Map<PathType, Float> maluses = new LinkedHashMap<>();
@@ -146,6 +159,9 @@ public final class AnimalSpec {
         private float turnSpeed = 1.0F;
         private CarcassSpec carcass = null;
         private float carcassBite = 15F;
+        private GrowthSpec growth = null;
+        private AgeStageSpec ageStages = AgeStageSpec.defaults();
+        private TextureSpec texture = TextureSpec.defaults();
 
         public Builder mobility(Mobility m)  { this.mobility = m; return this; }
         public Builder activity(Activity a)  { this.activity = a; return this; }
@@ -165,7 +181,21 @@ public final class AnimalSpec {
         public Builder skittish(boolean v)           { this.skittish = v; return this; }
         public Builder fleesPredators(boolean v)     { this.fleesPredators = v; return this; }
         public Builder threat(Predicate<LivingEntity> p) { this.extraThreat = p; return this; }
-        public Builder variants(int n)               { this.variantCount = Math.max(1, n); return this; }
+        /**
+         * Variantes NOMEADAS alem da padrao (que nao tem sufixo): {@code variants("albino", "dark")}
+         * -> adult_deer_male.png, adult_deer_male_albino.png, adult_deer_male_dark.png.
+         */
+        public Builder variants(String... names) {
+            this.variantNames.clear();
+            this.variantNames.addAll(Arrays.asList(names));
+            return this;
+        }
+        /** Atalho legado: variantes "1".."n-1". */
+        public Builder variants(int n) {
+            this.variantNames.clear();
+            for (int i = 1; i < n; i++) this.variantNames.add(String.valueOf(i));
+            return this;
+        }
 
         public Builder gene(Holder<Attribute> attribute, double spread) {
             this.geneSpread.put(attribute, spread);
@@ -196,6 +226,39 @@ public final class AnimalSpec {
         public Builder carcass(CarcassSpec c)        { this.carcass = c; return this; }
         public Builder carcassBite(float v)          { this.carcassBite = v; return this; }
 
+        /** Crescimento por tamanho (inicial -> final) com atributos que crescem junto. */
+        public Builder growth(GrowthSpec g)          { this.growth = g; return this; }
+
+        /** Fases de vida (limiares, fases com textura, elder). Padrao: so a textura ADULT. */
+        public Builder ageStages(AgeStageSpec a)     { this.ageStages = a; return this; }
+        /** Atalho: quais fases tem textura propria (ADULT sempre e o fallback). */
+        public Builder textureStages(AgeStage... stages) {
+            this.ageStages = this.ageStages.withTextures(stages);
+            return this;
+        }
+        /** Atalho: limiares de progresso HATCHLING->JUVENILE->SUBADULT->ADULT. */
+        public Builder ageThresholds(float juvenileAt, float subadultAt, float adultAt) {
+            this.ageStages = this.ageStages.withThresholds(juvenileAt, subadultAt, adultAt);
+            return this;
+        }
+        /** Atalho: vira ELDER depois destes ticks como adulto completo (0 = nunca). */
+        public Builder elderAfter(int ticks) {
+            this.ageStages = this.ageStages.withElderAfter(ticks);
+            return this;
+        }
+
+        /** Nome da especie nos arquivos de textura (padrao: path do id do EntityType). */
+        public Builder textureSpecies(String species) {
+            this.texture = new TextureSpec(species, texture.folder());
+            return this;
+        }
+        /** Pasta das texturas; "{species}" e substituido. Ex.: "textures/dinosaurs/{species}/". */
+        public Builder textureFolder(String folder) {
+            this.texture = new TextureSpec(texture.species(), folder);
+            return this;
+        }
+
         public AnimalSpec build() { return new AnimalSpec(this); }
     }
 }
+
