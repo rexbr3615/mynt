@@ -13,6 +13,11 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.rexbrx.mynt.server.entity.data.AnimalDiet;
+import net.rexbrx.mynt.server.entity.data.AnimalDnaPurity;
+import net.rexbrx.mynt.server.entity.data.AnimalPersonality;
+
+import javax.annotation.Nullable;
 
 /**
  * Descricao ESTATICA de uma especie (comportamento, dieta, mobilidade, genetica).
@@ -21,10 +26,11 @@ import net.minecraft.world.level.pathfinder.PathType;
  */
 public final class AnimalSpec {
     public enum Mobility { GROUND, CLIMBER, WATER, AMPHIBIOUS, FLYING }
-    public enum Activity { DIURNAL, NOCTURNAL, CATHEMERAL }
+    public enum Activity { DIURNAL, NOCTURNAL, CREPUSCULAR, CATHEMERAL }
 
     private final Mobility mobility;
     private final Activity activity;
+    private final AnimalDiet diet;
     private final Predicate<ItemStack> food;
     private final boolean requireOppositeSex;
     private final boolean herd;
@@ -38,11 +44,23 @@ public final class AnimalSpec {
     private final int breedCooldownTicks;
     private final int growUpTicks;
     private final boolean restrictsToHome;
+    private final float maxHunger;
+    private final int hungerInterval;
+    private final float hungerPerInterval;
+    private final boolean starves;
+    private final float starvationDamage;
+    private final AnimalPersonality personality;
+    private final AnimalDnaPurity purity;
+    private final float turnSpeed;
+    @Nullable
+    private final CarcassSpec carcass;
+    private final float carcassBite;
 
     private AnimalSpec(Builder b) {
         this.mobility = b.mobility;
         this.activity = b.activity;
-        this.food = b.food;
+        this.diet = b.diet;
+        this.food = b.food != null ? b.food : b.diet::accepts;
         this.requireOppositeSex = b.requireOppositeSex;
         this.herd = b.herd;
         this.skittish = b.skittish;
@@ -55,12 +73,23 @@ public final class AnimalSpec {
         this.breedCooldownTicks = b.breedCooldownTicks;
         this.growUpTicks = b.growUpTicks;
         this.restrictsToHome = b.restrictsToHome;
+        this.maxHunger = b.maxHunger;
+        this.hungerInterval = b.hungerInterval;
+        this.hungerPerInterval = b.hungerPerInterval;
+        this.starves = b.starves;
+        this.starvationDamage = b.starvationDamage;
+        this.personality = b.personality;
+        this.purity = b.purity;
+        this.turnSpeed = b.turnSpeed;
+        this.carcass = b.carcass;
+        this.carcassBite = b.carcassBite;
     }
 
     public static Builder builder() { return new Builder(); }
 
     public Mobility mobility()                      { return mobility; }
     public Activity activity()                      { return activity; }
+    public AnimalDiet diet()                        { return diet; }
     public boolean isFood(ItemStack stack)          { return food.test(stack); }
     public boolean requireOppositeSex()             { return requireOppositeSex; }
     public boolean herd()                           { return herd; }
@@ -74,11 +103,27 @@ public final class AnimalSpec {
     public int breedCooldownTicks()                 { return breedCooldownTicks; }
     public int growUpTicks()                        { return growUpTicks; }
     public boolean restrictsToHome()                { return restrictsToHome; }
+    /** 0 = sistema de fome desligado. */
+    public float maxHunger()                        { return maxHunger; }
+    public int hungerInterval()                     { return hungerInterval; }
+    public float hungerPerInterval()                { return hungerPerInterval; }
+    public boolean starves()                        { return starves; }
+    public float starvationDamage()                 { return starvationDamage; }
+    public AnimalPersonality personality()          { return personality; }
+    public AnimalDnaPurity purity()                 { return purity; }
+    /** 0..1: fracao da rotacao permitida por tick (usada pelos seus controles de rotacao). */
+    public float turnSpeed()                        { return turnSpeed; }
+    /** null = a especie nao deixa carcaca (morre normalmente). */
+    @Nullable
+    public CarcassSpec carcass()                    { return carcass; }
+    /** Quanto de carne este animal arranca por mordida ao comer carcacas. */
+    public float carcassBite()                      { return carcassBite; }
 
     public static final class Builder {
         private Mobility mobility = Mobility.GROUND;
         private Activity activity = Activity.CATHEMERAL;
-        private Predicate<ItemStack> food = s -> false;
+        private AnimalDiet diet = AnimalDiet.NONE;
+        private Predicate<ItemStack> food = null;
         private boolean requireOppositeSex = false;
         private boolean herd = false;
         private boolean skittish = false;
@@ -91,9 +136,22 @@ public final class AnimalSpec {
         private int breedCooldownTicks = 6000;
         private int growUpTicks = 24000;
         private boolean restrictsToHome = true;
+        private float maxHunger = 0F;
+        private int hungerInterval = 100;
+        private float hungerPerInterval = 0.5F;
+        private boolean starves = false;
+        private float starvationDamage = 2.0F;
+        private AnimalPersonality personality = AnimalPersonality.NONE;
+        private AnimalDnaPurity purity = AnimalDnaPurity.NONE;
+        private float turnSpeed = 1.0F;
+        private CarcassSpec carcass = null;
+        private float carcassBite = 15F;
 
         public Builder mobility(Mobility m)  { this.mobility = m; return this; }
         public Builder activity(Activity a)  { this.activity = a; return this; }
+
+        /** Dieta; tambem define a comida aceita (tags animallib:foods/*), a menos que {@code food(...)} seja usado. */
+        public Builder diet(AnimalDiet d)    { this.diet = d; return this; }
 
         public Builder food(Predicate<ItemStack> p) { this.food = p; return this; }
         public Builder food(TagKey<Item> tag)       { this.food = s -> s.is(tag); return this; }
@@ -102,32 +160,41 @@ public final class AnimalSpec {
             return this;
         }
 
-        /** Exige macho + femea para reproduzir. */
         public Builder requireOppositeSex(boolean v) { this.requireOppositeSex = v; return this; }
-        /** Segue o lider do rebanho (AnimalHerdGoal). */
         public Builder herd(boolean v)               { this.herd = v; return this; }
-        /** Foge de jogadores proximos. */
         public Builder skittish(boolean v)           { this.skittish = v; return this; }
-        /** Foge de entidades na tag animallib:predators. */
         public Builder fleesPredators(boolean v)     { this.fleesPredators = v; return this; }
-        /** Condicao extra de ameaca. */
         public Builder threat(Predicate<LivingEntity> p) { this.extraThreat = p; return this; }
-
-        /** Numero de variantes (texturas _0, _1...). */
         public Builder variants(int n)               { this.variantCount = Math.max(1, n); return this; }
 
-        /** Variacao individual +-spread no atributo (0.1 = +-10%). */
         public Builder gene(Holder<Attribute> attribute, double spread) {
             this.geneSpread.put(attribute, spread);
             return this;
         }
         public Builder mutation(double m)            { this.mutation = m; return this; }
-
         public Builder malus(PathType type, float malus) { this.maluses.put(type, malus); return this; }
-
         public Builder breedCooldownTicks(int t)     { this.breedCooldownTicks = t; return this; }
         public Builder growUpTicks(int t)            { this.growUpTicks = t; return this; }
         public Builder restrictsToHome(boolean v)    { this.restrictsToHome = v; return this; }
+
+        /** Liga a fome: estomago {@code max}; perde {@code perInterval} a cada {@code intervalTicks}. */
+        public Builder hunger(float max, int intervalTicks, float perInterval) {
+            this.maxHunger = max;
+            this.hungerInterval = Math.max(1, intervalTicks);
+            this.hungerPerInterval = perInterval;
+            return this;
+        }
+        public Builder hunger(float max)             { return hunger(max, 100, 0.5F); }
+        /** Dano por fome quando chega a zero (pode ser desligado em runtime via AnimalBase#starvationEnabled). */
+        public Builder starves(boolean v, float damage) { this.starves = v; this.starvationDamage = damage; return this; }
+
+        public Builder personality(AnimalPersonality p) { this.personality = p; return this; }
+        public Builder purity(AnimalDnaPurity p)        { this.purity = p; return this; }
+        public Builder turnSpeed(float v)               { this.turnSpeed = v; return this; }
+
+        /** Habilita carcaca (o animal cai no chao em vez de sumir). */
+        public Builder carcass(CarcassSpec c)        { this.carcass = c; return this; }
+        public Builder carcassBite(float v)          { this.carcassBite = v; return this; }
 
         public AnimalSpec build() { return new AnimalSpec(this); }
     }

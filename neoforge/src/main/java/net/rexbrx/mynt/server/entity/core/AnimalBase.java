@@ -1,6 +1,7 @@
 package net.rexbrx.mynt.server.entity.core;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 
 import javax.annotation.Nullable;
@@ -8,29 +9,28 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.AgeableMob;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.entity.MoverType;
-import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.control.FlyingMoveControl;
-import net.minecraft.world.entity.ai.control.MoveControl;
-import net.minecraft.world.entity.ai.control.SmoothSwimmingLookControl;
-import net.minecraft.world.entity.ai.control.SmoothSwimmingMoveControl;
+import net.minecraft.world.entity.ai.control.*;
 import net.minecraft.world.entity.ai.goal.BreedGoal;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.FollowParentGoal;
@@ -46,9 +46,11 @@ import net.minecraft.world.entity.ai.navigation.WallClimberNavigation;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.fluids.FluidType;
@@ -56,31 +58,39 @@ import net.rexbrx.mynt.server.entity.MyntEukaryaEntity;
 import net.rexbrx.mynt.server.entity.attribute.AnimalAttributeHelper;
 import net.rexbrx.mynt.server.entity.attribute.AnimalGenes;
 import net.rexbrx.mynt.server.entity.attribute.AnimalLibAttributes;
-import net.rexbrx.mynt.server.entity.pathing.AnimalFleeGoal;
-import net.rexbrx.mynt.server.entity.pathing.AnimalHerdGoal;
-import net.rexbrx.mynt.server.entity.pathing.AnimalSleepGoal;
-import net.rexbrx.mynt.server.entity.pathing.AnimalWanderGoal;
+import net.rexbrx.mynt.server.entity.data.AnimalCondition;
+import net.rexbrx.mynt.server.entity.data.AnimalDnaPurity;
+import net.rexbrx.mynt.server.entity.data.AnimalPersonality;
+import net.rexbrx.mynt.server.entity.data.HungerStatus;
+import net.rexbrx.mynt.server.entity.pathing.*;
 import net.rexbrx.mynt.resources.MyntIdentifier;
 
 /**
  * Base abstrata para animais.
  *
- * <p>Entrega de graca: sexo, variantes, genetica individual (atributos), heranca no cruzamento,
- * navegacao/controle de movimento conforme {@link AnimalSpec.Mobility}, "casa" (restricao de area),
- * sono por ciclo dia/noite, estado de fuga, modificadores temporarios e de filhote.
+ * <p>Entrega: sexo, variantes, genetica individual, heranca, "casa", sono por ciclo (dia/noite/crepusculo),
+ * fome sincronizada, condicoes (bitmask sincronizado), personalidade, pureza de DNA, dieta, carcaca
+ * (o animal cai no chao e apodrece / e comido) e navegacao/controle conforme {@link AnimalSpec.Mobility}.
  *
- * <p>Subclasses so precisam de: construtor, {@link #getSpec()} (retornando um {@code static final}) e,
- * se quiser, sons/goals extras (chame {@code super.registerGoals()} e adicione os seus).
+ * <p>Subclasse minima: construtor + {@link #getSpec()} devolvendo um {@code static final}.
  */
 public abstract class AnimalBase extends MyntEukaryaEntity {
+    public static final int CARCASS_FALL_TICKS = 20;
+
     private static final EntityDataAccessor<Byte> DATA_SEX =
             SynchedEntityData.defineId(AnimalBase.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Integer> DATA_VARIANT =
             SynchedEntityData.defineId(AnimalBase.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Boolean> DATA_ASLEEP =
-            SynchedEntityData.defineId(AnimalBase.class, EntityDataSerializers.BOOLEAN);
-    private static final EntityDataAccessor<Boolean> DATA_FLEEING =
-            SynchedEntityData.defineId(AnimalBase.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> DATA_CONDITIONS =
+            SynchedEntityData.defineId(AnimalBase.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Float> DATA_HUNGER =
+            SynchedEntityData.defineId(AnimalBase.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Byte> DATA_PERSONALITY =
+            SynchedEntityData.defineId(AnimalBase.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Byte> DATA_PURITY =
+            SynchedEntityData.defineId(AnimalBase.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Byte> DATA_CARCASS =
+            SynchedEntityData.defineId(AnimalBase.class, EntityDataSerializers.BYTE);
 
     private static final ResourceLocation BABY_HEALTH = MyntIdentifier.fromMyntNamespaceAndPath("baby_health");
     private static final ResourceLocation BABY_SPEED = MyntIdentifier.fromMyntNamespaceAndPath("baby_speed");
@@ -88,6 +98,10 @@ public abstract class AnimalBase extends MyntEukaryaEntity {
     private AnimalGenes genes = new AnimalGenes();
     private boolean traitsRolled;
     private boolean wasBaby;
+    private int hungerTimer;
+    private int carcassAge;
+    private float carcassMeat;
+    private int carcassClientTicks;
     private final List<TimedModifier> timedModifiers = new ArrayList<>();
 
     protected AnimalBase(EntityType<? extends AnimalBase> type, Level level) {
@@ -95,23 +109,25 @@ public abstract class AnimalBase extends MyntEukaryaEntity {
         AnimalSpec spec = getSpec();
         spec.maluses().forEach(this::setPathfindingMalus);
         this.moveControl = createMoveControl(spec);
-        if (spec.mobility() == AnimalSpec.Mobility.WATER) {
-            this.lookControl = new SmoothSwimmingLookControl(this, 10);
-        }
+        this.lookControl = createLookControl(spec);
     }
 
     /** DEVE devolver uma constante estatica (e chamado durante o construtor de Mob). */
     public abstract AnimalSpec getSpec();
 
-    // ------------------------------------------------------------------ dados sincronizados
+    // ================================================================== dados sincronizados
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
+        AnimalSpec spec = getSpec();
         builder.define(DATA_SEX, (byte) 0);
         builder.define(DATA_VARIANT, 0);
-        builder.define(DATA_ASLEEP, false);
-        builder.define(DATA_FLEEING, false);
+        builder.define(DATA_CONDITIONS, 0);
+        builder.define(DATA_HUNGER, spec.maxHunger());
+        builder.define(DATA_PERSONALITY, (byte) spec.personality().ordinal());
+        builder.define(DATA_PURITY, (byte) spec.purity().ordinal());
+        builder.define(DATA_CARCASS, (byte) 0);
     }
 
     public AnimalSex getSex()            { return AnimalSex.byId(entityData.get(DATA_SEX)); }
@@ -119,13 +135,39 @@ public abstract class AnimalBase extends MyntEukaryaEntity {
     public int getVariant()              { return entityData.get(DATA_VARIANT); }
     public void setVariant(int variant)  { entityData.set(DATA_VARIANT, Math.max(0, variant)); }
 
-    /** (Nao use isSleeping(): e o sono em cama do LivingEntity.) */
-    public boolean isAnimalAsleep()      { return entityData.get(DATA_ASLEEP); }
-    public void setAnimalAsleep(boolean v) { entityData.set(DATA_ASLEEP, v); }
-    public boolean isFleeing()           { return entityData.get(DATA_FLEEING); }
-    public void setFleeing(boolean v)    { entityData.set(DATA_FLEEING, v); }
+    public AnimalPersonality getPersonality() { return AnimalPersonality.byId(entityData.get(DATA_PERSONALITY)); }
+    public void setPersonality(AnimalPersonality p) { entityData.set(DATA_PERSONALITY, (byte) p.ordinal()); }
+    public AnimalDnaPurity getPurity()   { return AnimalDnaPurity.byId(entityData.get(DATA_PURITY)); }
+    public void setPurity(AnimalDnaPurity p) { entityData.set(DATA_PURITY, (byte) p.ordinal()); }
 
     public AnimalGenes getGenes()        { return genes; }
+
+    // ================================================================== condicoes
+
+    public boolean hasCondition(AnimalCondition c) {
+        return (entityData.get(DATA_CONDITIONS) & (1 << c.ordinal())) != 0;
+    }
+
+    public void setCondition(AnimalCondition c, boolean on) {
+        int bits = entityData.get(DATA_CONDITIONS);
+        int mask = 1 << c.ordinal();
+        int next = on ? (bits | mask) : (bits & ~mask);
+        if (next != bits) entityData.set(DATA_CONDITIONS, next);
+    }
+
+    public EnumSet<AnimalCondition> getConditions() {
+        EnumSet<AnimalCondition> set = EnumSet.noneOf(AnimalCondition.class);
+        for (AnimalCondition c : AnimalCondition.values()) {
+            if (hasCondition(c)) set.add(c);
+        }
+        return set;
+    }
+
+    /** (Nao use isSleeping(): e o sono em cama do LivingEntity.) */
+    public boolean isAnimalAsleep()        { return hasCondition(AnimalCondition.SLEEPING); }
+    public void setAnimalAsleep(boolean v) { setCondition(AnimalCondition.SLEEPING, v); }
+    public boolean isFleeing()             { return hasCondition(AnimalCondition.FLEEING); }
+    public void setFleeing(boolean v)      { setCondition(AnimalCondition.FLEEING, v); }
 
     /** True se, pelo ciclo dia/noite, esta na hora de dormir. */
     public boolean shouldSleepNow() {
@@ -133,10 +175,67 @@ public abstract class AnimalBase extends MyntEukaryaEntity {
             case CATHEMERAL -> false;
             case DIURNAL -> !level().isDay();
             case NOCTURNAL -> level().isDay();
+            case CREPUSCULAR -> {
+                long t = level().getDayTime() % 24000L;
+                boolean active = t >= 22000L || t < 1500L || (t >= 11000L && t < 14000L);
+                yield !active;
+            }
         };
     }
 
-    // ------------------------------------------------------------------ navegacao / movimento
+    // ================================================================== fome
+
+    /** Sobrescreva para desligar a fome em runtime (ex.: ovos). */
+    protected boolean hungerEnabled()          { return getSpec().maxHunger() > 0F; }
+    /** Sobrescreva para ligar/desligar dano por fome via config. */
+    protected boolean starvationEnabled()      { return getSpec().starves(); }
+    /** Ex.: 0.25F quando sentado. */
+    protected float hungerDecayMultiplier()    { return 1.0F; }
+    protected float starvationDamageMultiplier() { return 1.0F; }
+
+    public float getHunger()       { return entityData.get(DATA_HUNGER); }
+    public float getMaxHunger()    { return getSpec().maxHunger(); }
+
+    public float getHungerFraction() {
+        float max = getMaxHunger();
+        return max <= 0F ? 1F : Mth.clamp(getHunger() / max, 0F, 1F);
+    }
+
+    public void setHunger(float value) {
+        entityData.set(DATA_HUNGER, Mth.clamp(value, 0F, Math.max(getMaxHunger(), 0F)));
+    }
+    public void addHunger(float amount)    { setHunger(getHunger() + amount); }
+    public void removeHunger(float amount) { setHunger(getHunger() - amount); }
+
+    public HungerStatus getHungerStatus() {
+        return hungerEnabled() ? HungerStatus.of(getHungerFraction()) : HungerStatus.NONE;
+    }
+
+    private void tickHunger() {
+        if (!hungerEnabled()) return;
+        AnimalSpec spec = getSpec();
+        if (++hungerTimer < spec.hungerInterval()) return;
+        hungerTimer = 0;
+        removeHunger(spec.hungerPerInterval() * hungerDecayMultiplier());
+        if (starvationEnabled() && getHunger() <= 0F) {
+            hurt(damageSources().starve(), spec.starvationDamage() * starvationDamageMultiplier());
+        }
+    }
+
+    private void refreshConditions() {
+        HungerStatus hs = getHungerStatus();
+        setCondition(AnimalCondition.HUNGRY, hs == HungerStatus.HUNGRY);
+        setCondition(AnimalCondition.MALNOURISHED, hs == HungerStatus.MALNOURISHED);
+        setCondition(AnimalCondition.STARVING, hs == HungerStatus.STARVING);
+        setCondition(AnimalCondition.LOW_HEALTH, getHealth() < getMaxHealth() * 0.3F);
+        setCondition(AnimalCondition.READY_TO_MATE, isInLove());
+        setCondition(AnimalCondition.POISONED, hasEffect(MobEffects.POISON));
+        setCondition(AnimalCondition.WITHER, hasEffect(MobEffects.WITHER));
+        setCondition(AnimalCondition.FREEZING, isFullyFrozen());
+        setCondition(AnimalCondition.SUFFOCATING, getAirSupply() <= 0);
+    }
+
+    // ================================================================== navegacao / movimento
 
     @Override
     protected PathNavigation createNavigation(Level level) {
@@ -159,13 +258,23 @@ public abstract class AnimalBase extends MyntEukaryaEntity {
         };
     }
 
-    /** Sobrescreva para um MoveControl proprio (nao acesse campos da subclasse aqui). */
+    /** Sobrescreva para um MoveControl proprio. NAO acesse campos da subclasse (roda no super()). */
     protected MoveControl createMoveControl(AnimalSpec spec) {
         return switch (spec.mobility()) {
             case FLYING -> new FlyingMoveControl(this, 20, true);
             case WATER -> new SmoothSwimmingMoveControl(this, 85, 10, 0.02F, 0.1F, true);
             default -> new MoveControl(this);
         };
+    }
+
+    /** Idem: sobrescreva para um LookControl proprio. */
+    protected LookControl createLookControl(AnimalSpec spec) {
+        return spec.mobility() == AnimalSpec.Mobility.WATER ? new SmoothSwimmingLookControl(this, 10) : new LookControl(this);
+    }
+
+    /** 0..1 - use nos seus controles de rotacao no lugar de VOLATILEDATA.getIsleTurnLikeSpeed(). */
+    public float getTurnSpeed() {
+        return Mth.clamp(getSpec().turnSpeed(), 0F, 1F);
     }
 
     @Override
@@ -221,7 +330,7 @@ public abstract class AnimalBase extends MyntEukaryaEntity {
     public void baseTick() {
         int previousAir = getAirSupply();
         super.baseTick();
-        if (getSpec().mobility() == AnimalSpec.Mobility.WATER && !isNoAi()) {
+        if (getSpec().mobility() == AnimalSpec.Mobility.WATER && !isNoAi() && !isCarcass()) {
             handleAquaticAir(previousAir);
         }
     }
@@ -239,12 +348,16 @@ public abstract class AnimalBase extends MyntEukaryaEntity {
         }
     }
 
+    /**
+     * Carcaca nao tem IA. (O sono NAO usa isto: o vanilla nao executa goals de mob imovel,
+     * entao o goal de sono nunca conseguiria acordar o animal.)
+     */
     @Override
     protected boolean isImmobile() {
-        return super.isImmobile() || isAnimalAsleep();
+        return super.isImmobile() || isCarcass();
     }
 
-    // ------------------------------------------------------------------ goals
+    // ================================================================== goals
 
     @Override
     protected void registerGoals() {
@@ -257,6 +370,9 @@ public abstract class AnimalBase extends MyntEukaryaEntity {
         goalSelector.addGoal(3, new BreedGoal(this, 1.0D));
         goalSelector.addGoal(4, new TemptGoal(this, 1.1D, this::isFood, false));
         goalSelector.addGoal(5, new FollowParentGoal(this, 1.1D));
+        if (spec.diet().eatsFreshCarcass()) {
+            goalSelector.addGoal(5, new AnimalCarcassEatGoal(this, 1.2D, 24.0D));
+        }
         if (spec.herd()) {
             goalSelector.addGoal(6, new AnimalHerdGoal(this, 1.0D));
         }
@@ -265,18 +381,23 @@ public abstract class AnimalBase extends MyntEukaryaEntity {
         goalSelector.addGoal(9, new RandomLookAroundGoal(this));
     }
 
-    // ------------------------------------------------------------------ reproducao
+    // ================================================================== reproducao
 
     @Override
     public boolean isFood(ItemStack stack) {
-        return getSpec().isFood(stack);
+        return !isCarcass() && getSpec().isFood(stack);
+    }
+
+    @Override
+    public boolean canFallInLove() {
+        return !isCarcass() && super.canFallInLove();
     }
 
     @Override
     public boolean canMate(Animal other) {
-        if (!super.canMate(other)) return false;
+        if (isCarcass() || !super.canMate(other)) return false;
         if (getSpec().requireOppositeSex()) {
-            return other instanceof AnimalBase o && o.getSex() != getSex();
+            return other instanceof AnimalBase o && !o.isCarcass() && o.getSex() != getSex();
         }
         return true;
     }
@@ -311,7 +432,7 @@ public abstract class AnimalBase extends MyntEukaryaEntity {
         setAge(baby ? -getSpec().growUpTicks() : 0);
     }
 
-    // ------------------------------------------------------------------ spawn / tracos
+    // ================================================================== spawn / tracos
 
     @Nullable
     @Override
@@ -329,9 +450,12 @@ public abstract class AnimalBase extends MyntEukaryaEntity {
         RandomSource random = getRandom();
         setSex(random.nextBoolean() ? AnimalSex.MALE : AnimalSex.FEMALE);
         setVariant(rollVariant(level, random));
+        setPersonality(spec.personality());
+        setPurity(spec.purity());
         genes = AnimalGenes.roll(spec, random);
         genes.apply(this, spec);
         setHealth(getMaxHealth());
+        setHunger(getMaxHunger());
         if (spec.restrictsToHome()) {
             restrictTo(blockPosition(), homeRadius());
         }
@@ -353,20 +477,46 @@ public abstract class AnimalBase extends MyntEukaryaEntity {
             setVariant(random.nextFloat() < 0.02F ? random.nextInt(n)
                     : (random.nextBoolean() ? a : b).getVariant());
         }
+        setPersonality(random.nextBoolean() ? a.getPersonality() : b.getPersonality());
+        setPurity(inheritPurity(a, b));
         genes = AnimalGenes.inherit(spec, a.genes, b.genes, random);
         genes.apply(this, spec);
         setHealth(getMaxHealth());
+        setHunger(getMaxHunger());
         if (spec.restrictsToHome() && a.hasRestriction()) {
             restrictTo(a.getRestrictCenter(), Math.round(a.getRestrictRadius()));
         }
         traitsRolled = true;
     }
 
+    /** PURE+PURE da mesma especie = PURE; especies diferentes = HYBRID; resto = INPURE. */
+    protected AnimalDnaPurity inheritPurity(AnimalBase a, AnimalBase b) {
+        if (a.getType() != b.getType()) return AnimalDnaPurity.HYBRID;
+        if (a.getPurity() == AnimalDnaPurity.PURE && b.getPurity() == AnimalDnaPurity.PURE) return AnimalDnaPurity.PURE;
+        return a.getPurity() == AnimalDnaPurity.NONE && b.getPurity() == AnimalDnaPurity.NONE
+                ? AnimalDnaPurity.NONE : AnimalDnaPurity.INPURE;
+    }
+
     private int homeRadius() {
         return (int) AnimalAttributeHelper.value(this, AnimalLibAttributes.WANDER_RADIUS, 16.0D);
     }
 
-    // ------------------------------------------------------------------ tick / modificadores
+    // ================================================================== tick
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (level().isClientSide) {
+            if (isCarcass() && carcassClientTicks < CARCASS_FALL_TICKS) carcassClientTicks++;
+            return;
+        }
+        if (isCarcass()) {
+            tickCarcass();
+            return;
+        }
+        tickHunger();
+        if (tickCount % 20 == 0) refreshConditions();
+    }
 
     @Override
     protected void customServerAiStep() {
@@ -413,7 +563,190 @@ public abstract class AnimalBase extends MyntEukaryaEntity {
         return super.hurt(source, amount);
     }
 
-    // ------------------------------------------------------------------ NBT
+    // ================================================================== CARCACA
+
+    public CarcassStage getCarcassStage() { return CarcassStage.byId(entityData.get(DATA_CARCASS)); }
+    public boolean isCarcass()            { return entityData.get(DATA_CARCASS) != 0; }
+    public float getCarcassMeat()         { return carcassMeat; }
+
+    private void setCarcassStage(CarcassStage stage) {
+        entityData.set(DATA_CARCASS, (byte) stage.ordinal());
+    }
+
+    /** Decide se esta morte vira carcaca. /kill e void nunca viram (BYPASSES_INVULNERABILITY). */
+    protected boolean canBecomeCarcass(DamageSource source) {
+        return getSpec().carcass() != null && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
+    }
+
+    /**
+     * Morte -> carcaca. Na 1a morte o animal NAO morre de verdade: volta a ter vida (a "vida da carcaca"),
+     * perde a IA, cai no chao e passa a apodrecer. Quando a vida da carcaca zera (jogador/animal destroi),
+     * a morte real acontece: solta o loot normal e some com fumaca.
+     */
+    @Override
+    public void die(DamageSource source) {
+        if (level().isClientSide) {
+            super.die(source);
+            return;
+        }
+        if (!isCarcass() && canBecomeCarcass(source)) {
+            becomeCarcass(source);
+            return;
+        }
+        if (isCarcass() && getCarcassStage() == CarcassStage.BONES) {
+            // ossos: sem loot normal, so ossos
+            spawnAtLocation(getBonesDrop());
+            level().broadcastEntityEvent(this, (byte) 60);
+            remove(RemovalReason.KILLED);
+            return;
+        }
+        super.die(source);
+        if (isCarcass()) {
+            // ja esta deitada: pula a animacao vanilla de queda (evitaria girar 180 graus)
+            level().broadcastEntityEvent(this, (byte) 60);
+            remove(RemovalReason.KILLED);
+        }
+    }
+
+    protected void becomeCarcass(DamageSource source) {
+        CarcassSpec c = getSpec().carcass();
+        if (c == null) return;
+
+        LivingEntity killer = getKillCredit();
+        if (killer != null) killer.awardKillScore(this, deathScore, source);
+        gameEvent(GameEvent.ENTITY_DIE);
+
+        setHealth(Math.max(1.0F, getMaxHealth() * c.healthFraction()));
+        setTarget(null);
+        getNavigation().stop();
+        stopRiding();
+        ejectPassengers();
+        if (isLeashed()) dropLeash(true, true);
+        removeAllEffects();
+        clearFire();
+        setAnimalAsleep(false);
+        setFleeing(false);
+        resetLove();
+
+        carcassAge = 0;
+        carcassMeat = c.meat();
+        setCarcassStage(CarcassStage.FRESH);
+        onBecameCarcass(source);
+    }
+
+    /** Gancho: ex. setSitting(false), tocar som, soltar item da mao... */
+    protected void onBecameCarcass(DamageSource source) {}
+
+    /** Gancho: a carcaca sumiu (apodreceu por completo). */
+    protected void onCarcassRemoved() {}
+
+    private void tickCarcass() {
+        CarcassSpec c = getSpec().carcass();
+        if (c == null) {
+            discard();
+            return;
+        }
+        carcassAge++;
+        int decayStart = c.freshTicks();
+        int bonesStart = decayStart + c.decayTicks();
+        CarcassStage target = carcassAge < decayStart ? CarcassStage.FRESH
+                : carcassAge < bonesStart ? CarcassStage.DECAYING : CarcassStage.BONES;
+        if (target.ordinal() > getCarcassStage().ordinal()) {
+            setCarcassStage(target);
+        }
+        if (carcassAge >= bonesStart + c.bonesTicks()) {
+            onCarcassRemoved();
+            discard();
+        }
+    }
+
+    /** Pode {@code eater} comer esta carcaca? Padrao: dieta compativel com o estagio e outra especie. */
+    public boolean canBeEatenBy(AnimalBase eater) {
+        if (!isCarcass() || carcassMeat <= 0F || eater == this || eater.isCarcass()) return false;
+        if (eater.getType() == getType()) return false;
+        return switch (getCarcassStage()) {
+            case FRESH -> eater.getSpec().diet().eatsFreshCarcass();
+            case DECAYING -> eater.getSpec().diet().eatsRottenCarcass();
+            default -> false;
+        };
+    }
+
+    /** Arranca ate {@code amount} de carne (servidor). Devolve quanto foi realmente consumido. */
+    public float biteCarcass(float amount) {
+        if (level().isClientSide || !isCarcass() || carcassMeat <= 0F) return 0F;
+        float eaten = Math.min(amount, carcassMeat);
+        carcassMeat -= eaten;
+        if (carcassMeat <= 0F && getCarcassStage() != CarcassStage.BONES) {
+            CarcassSpec c = getSpec().carcass();
+            if (c != null) carcassAge = c.freshTicks() + c.decayTicks();
+            setCarcassStage(CarcassStage.BONES);
+        }
+        return eaten;
+    }
+
+    /** Chamado no COMEDOR apos cada mordida. Padrao: vira fome. */
+    public void onCarcassEaten(float amount) {
+        addHunger(amount);
+    }
+
+    /** Ossos soltos quando a carcaca em estagio BONES e destruida. */
+    protected ItemStack getBonesDrop() {
+        return new ItemStack(Items.BONE, 1 + getRandom().nextInt(3));
+    }
+
+    /** Hitbox deitada. Sobrescreva para ajustar por especie. */
+    protected EntityDimensions carcassDimensions(EntityDimensions base) {
+        return EntityDimensions.scalable(
+                Math.max(base.width(), base.height() * 0.7F),
+                Math.max(0.3F, base.width() * 0.6F));
+    }
+
+    @Override
+    public EntityDimensions getDefaultDimensions(Pose pose) {
+        EntityDimensions base = super.getDefaultDimensions(pose);
+        return isCarcass() ? carcassDimensions(base) : base;
+    }
+
+    /** 0..1: quanto o corpo ja tombou (client). Use no renderer: {@code progress * 90} graus em Z. */
+    public float getCarcassFallProgress(float partialTick) {
+        float t = (carcassClientTicks + partialTick) / (float) CARCASS_FALL_TICKS * 1.6F;
+        return Math.min(1.0F, Mth.sqrt(Math.max(0F, t)));
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (DATA_CARCASS.equals(key)) {
+            refreshDimensions();
+            if (level().isClientSide) {
+                // entidade que acabou de entrar na tela ja caida: sem animacao; transicao ao vivo: anima
+                carcassClientTicks = tickCount <= 1 ? CARCASS_FALL_TICKS : 0;
+            }
+        }
+    }
+
+    @Override
+    public boolean canBeSeenAsEnemy() {
+        return !isCarcass() && super.canBeSeenAsEnemy();
+    }
+
+    @Override
+    public boolean isPushable() {
+        return !isCarcass() && super.isPushable();
+    }
+
+    @Override
+    public void playAmbientSound() {
+        if (!isCarcass()) super.playAmbientSound();
+    }
+
+    @Override
+    public InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (isCarcass()) return InteractionResult.PASS;
+        return super.mobInteract(player, hand);
+    }
+
+    // ================================================================== NBT
 
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
@@ -422,6 +755,17 @@ public abstract class AnimalBase extends MyntEukaryaEntity {
         tag.putInt("AnimalVariant", getVariant());
         tag.putBoolean("AnimalTraitsRolled", traitsRolled);
         tag.put("AnimalGenes", genes.save());
+        tag.putFloat("AnimalHunger", getHunger());
+        tag.putString("AnimalPersonality", getPersonality().name());
+        tag.putString("AnimalPurity", getPurity().name());
+        ListTag conditions = new ListTag();
+        for (AnimalCondition c : getConditions()) {
+            if (!c.isTransient()) conditions.add(StringTag.valueOf(c.name()));
+        }
+        tag.put("AnimalConditions", conditions);
+        tag.putByte("CarcassStage", (byte) getCarcassStage().ordinal());
+        tag.putInt("CarcassAge", carcassAge);
+        tag.putFloat("CarcassMeat", carcassMeat);
         if (hasRestriction()) {
             BlockPos c = getRestrictCenter();
             tag.putIntArray("AnimalHome", new int[] {c.getX(), c.getY(), c.getZ(), Math.round(getRestrictRadius())});
@@ -435,6 +779,23 @@ public abstract class AnimalBase extends MyntEukaryaEntity {
         setVariant(tag.getInt("AnimalVariant"));
         traitsRolled = tag.getBoolean("AnimalTraitsRolled");
         genes = AnimalGenes.load(tag.getCompound("AnimalGenes"));
+        if (tag.contains("AnimalHunger")) setHunger(tag.getFloat("AnimalHunger"));
+        if (tag.contains("AnimalPersonality")) {
+            try { setPersonality(AnimalPersonality.valueOf(tag.getString("AnimalPersonality"))); }
+            catch (IllegalArgumentException ignored) { }
+        }
+        if (tag.contains("AnimalPurity")) {
+            try { setPurity(AnimalDnaPurity.valueOf(tag.getString("AnimalPurity"))); }
+            catch (IllegalArgumentException ignored) { }
+        }
+        entityData.set(DATA_CONDITIONS, 0);
+        for (Tag t : tag.getList("AnimalConditions", Tag.TAG_STRING)) {
+            try { setCondition(AnimalCondition.valueOf(t.getAsString()), true); }
+            catch (IllegalArgumentException ignored) { }
+        }
+        carcassAge = tag.getInt("CarcassAge");
+        carcassMeat = tag.getFloat("CarcassMeat");
+        setCarcassStage(CarcassStage.byId(tag.getByte("CarcassStage")));
         if (tag.contains("AnimalHome", Tag.TAG_INT_ARRAY)) {
             int[] h = tag.getIntArray("AnimalHome");
             if (h.length == 4) restrictTo(new BlockPos(h[0], h[1], h[2]), h[3]);

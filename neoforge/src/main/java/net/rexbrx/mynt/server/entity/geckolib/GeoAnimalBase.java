@@ -58,6 +58,12 @@ public abstract class GeoAnimalBase extends AnimalBase implements GeoEntity {
     protected PlayState locomotion(AnimationState<GeoAnimalBase> state) {
         GeoAnimalAnimations a = animations();
 
+        if (isCarcass()) {
+            return GeoAnimalAnimations.has(a.carcass())
+                    ? state.setAndContinue(loop(a.carcass()))
+                    : PlayState.STOP;
+        }
+
         if (isAnimalAsleep() && GeoAnimalAnimations.has(a.sleep())) {
             return state.setAndContinue(loop(a.sleep()));
         }

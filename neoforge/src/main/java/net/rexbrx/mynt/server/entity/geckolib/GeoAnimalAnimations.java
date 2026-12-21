@@ -8,16 +8,17 @@ import javax.annotation.Nullable;
  */
 public record GeoAnimalAnimations(String idle, @Nullable String walk, @Nullable String run,
                                   @Nullable String swim, @Nullable String fly,
-                                  @Nullable String sleep, @Nullable String attack) {
+                                  @Nullable String sleep, @Nullable String attack,
+                                  @Nullable String carcass) {
 
     /** Convencao do GeckoLib: misc.idle, move.walk, move.run, move.swim, move.fly, misc.sleep, attack.bite. */
     public static final GeoAnimalAnimations DEFAULT = new GeoAnimalAnimations(
-            "misc.idle", "move.walk", "move.run", "move.swim", "move.fly", "misc.sleep", "attack.bite");
+            "misc.idle", "move.walk", "move.run", "move.swim", "move.fly", "misc.sleep", "attack.bite", "misc.carcass");
 
     /** Convencao do Blockbench: {@code animation.<modelo>.idle}, {@code ...walk}, etc. */
     public static GeoAnimalAnimations prefixed(String prefix) {
         return new GeoAnimalAnimations(prefix + ".idle", prefix + ".walk", prefix + ".run", prefix + ".swim",
-                prefix + ".fly", prefix + ".sleep", prefix + ".attack");
+                prefix + ".fly", prefix + ".sleep", prefix + ".attack", prefix + ".carcass");
     }
 
     static boolean has(@Nullable String name) {

@@ -13,6 +13,7 @@ import net.rexbrx.mynt.server.entity.attribute.AnimalAttributeHelper;
 import net.rexbrx.mynt.server.entity.attribute.AnimalLibAttributes;
 import net.rexbrx.mynt.server.entity.core.AnimalBase;
 import net.rexbrx.mynt.server.entity.core.AnimalSpec;
+import net.rexbrx.mynt.server.entity.data.AnimalPersonality;
 import net.rexbrx.mynt.server.entity.registry.AnimalLibTags;
 
 /**
@@ -37,7 +38,8 @@ public class AnimalFleeGoal extends Goal {
     }
 
     private double sight() {
-        return AnimalAttributeHelper.value(mob, AnimalLibAttributes.SIGHT_RANGE, 12.0D);
+        double base = AnimalAttributeHelper.value(mob, AnimalLibAttributes.SIGHT_RANGE, 12.0D);
+        return mob.getPersonality() == AnimalPersonality.SHY ? base * 1.25D : base;
     }
 
     private boolean recentlyHurt() {
@@ -48,7 +50,8 @@ public class AnimalFleeGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (mob.isVehicle()) return false;
+        if (mob.isVehicle() || mob.isCarcass()) return false;
+        if (mob.getPersonality() == AnimalPersonality.AGGRESSIVE) return false;
 
         boolean hurt = recentlyHurt();
         if (hurt) {
@@ -79,7 +82,7 @@ public class AnimalFleeGoal extends Goal {
 
         AnimalSpec spec = mob.getSpec();
         if (spec.fleesPredators() && e.getType().is(AnimalLibTags.PREDATORS)) return mob.hasLineOfSight(e);
-        if (spec.skittish() && e instanceof Player p && !p.isCreative() && !p.isSpectator()) {
+        if ((spec.skittish() || mob.getPersonality() == AnimalPersonality.SHY) && e instanceof Player p && !p.isCreative() && !p.isSpectator()) {
             // agachado = menos ameacador (so assusta de perto)
             boolean close = mob.distanceToSqr(p) < 16.0D;
             return (!p.isCrouching() || close) && mob.hasLineOfSight(p);
