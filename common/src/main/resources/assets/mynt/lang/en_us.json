@@ -8,5 +8,6 @@
   "attribute.name.mynt.panic_speed": "Panic Speed",
   "attribute.name.mynt.wander_radius": "Wander Radius",
   "attribute.name.mynt.sight_range": "Sight Range",
-  "attribute.name.mynt.herd_spacing": "Herd Spacing"
+  "attribute.name.mynt.herd_spacing": "Herd Spacing",
+  "item.mynt.analyzer": "Animal Analyzer"
 }

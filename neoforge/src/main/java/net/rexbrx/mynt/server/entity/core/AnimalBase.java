@@ -78,7 +78,7 @@ import net.rexbrx.mynt.server.entity.registry.AnimalEntry;
  *
  * <p>Subclasse minima: construtor + {@link #getSpec()} devolvendo um {@code static final}.
  */
-public abstract class AnimalBase extends Animal {
+public abstract class AnimalBase extends MyntEukaryaEntity {
     public static final int CARCASS_FALL_TICKS = 20;
 
     private static final EntityDataAccessor<Byte> DATA_SEX =
