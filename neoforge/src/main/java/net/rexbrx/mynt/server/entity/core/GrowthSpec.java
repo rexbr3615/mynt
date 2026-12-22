@@ -20,7 +20,7 @@ import net.rexbrx.mynt.resources.MyntIdentifier;
  * </ul>
  * Escala efetiva = {@code tamanhoAtual / finalSize x SCALE} (hitbox, olhos, render).
  */
-public record GrowthSpec(float finalSize, float initialSize, int growthTicks, List<Stat> stats) {
+public record GrowthSpec(float initialSize, int growthTicks, List<Stat> stats) {
 
     /** Atributo que cresce: {@code atBirth} = multiplicador ao nascer (1.0 = ja adulto). */
     public record Stat(Holder<Attribute> attribute, String key, float atBirth) {
@@ -30,7 +30,6 @@ public record GrowthSpec(float finalSize, float initialSize, int growthTicks, Li
     public static final int DEFAULT_GROWTH_TICKS = 4 * 60 * 60 * 20;
 
     public GrowthSpec {
-        if (initialSize <= 0F) initialSize = finalSize / 8F;
         stats = List.copyOf(stats);
     }
 
@@ -44,16 +43,16 @@ public record GrowthSpec(float finalSize, float initialSize, int growthTicks, Li
                 new Stat(Attributes.SAFE_FALL_DISTANCE, "safe_fall", 0.30F));
     }
 
-    public static GrowthSpec of(float finalSize) {
-        return new GrowthSpec(finalSize, 0F, DEFAULT_GROWTH_TICKS, defaultStats());
+    /** 4h, nasce com final/8, atributos padrao. */
+    public static GrowthSpec defaults() { return of(DEFAULT_GROWTH_TICKS); }
+
+    public static GrowthSpec of(int growthTicks) {
+        return new GrowthSpec(0F, growthTicks, defaultStats());
     }
 
-    public static GrowthSpec of(float finalSize, int growthTicks) {
-        return new GrowthSpec(finalSize, 0F, growthTicks, defaultStats());
-    }
-
-    public GrowthSpec withInitialSize(float v)  { return new GrowthSpec(finalSize, v, growthTicks, stats); }
-    public GrowthSpec withStats(List<Stat> s)   { return new GrowthSpec(finalSize, initialSize, growthTicks, s); }
+    /** Tamanho inicial absoluto (ex.: com finalSize 2.0, withInitialSize(0.3F)). */
+    public GrowthSpec withInitialSize(float v)  { return new GrowthSpec(v, growthTicks, stats); }
+    public GrowthSpec withStats(List<Stat> s)   { return new GrowthSpec(initialSize, growthTicks, s); }
     /** Nenhum atributo cresce (so o tamanho). */
     public GrowthSpec withoutStats()            { return withStats(List.of()); }
 }

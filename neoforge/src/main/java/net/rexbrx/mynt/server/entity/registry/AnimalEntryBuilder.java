@@ -16,9 +16,14 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.rexbrx.mynt.server.entity.attribute.AnimalAttributeBuilder;
 import net.rexbrx.mynt.server.entity.core.AnimalBase;
+import net.rexbrx.mynt.server.entity.item.AnimalDnaItem;
+import net.rexbrx.mynt.server.entity.item.AnimalRemainsItem;
+import net.rexbrx.mynt.server.entity.item.AnimalSpawnEggItem;
 
 /** Builder fluente devolvido por {@link AnimalRegistrar#animal}. Termine com {@link #build()}. */
 public final class AnimalEntryBuilder<T extends AnimalBase> {
+    private static final int DEFAULT_REMAINS_COLOR = 0xE8E0C8;
+
     private final AnimalRegistrar registrar;
     private final String name;
     private final EntityType.EntityFactory<T> factory;
@@ -33,6 +38,10 @@ public final class AnimalEntryBuilder<T extends AnimalBase> {
     private boolean hasEgg;
     private int eggPrimary;
     private int eggSecondary;
+    private boolean hasDna = true;
+    private int dnaColor = -1;
+    private boolean hasRemains = true;
+    private int remainsColor = DEFAULT_REMAINS_COLOR;
     private SpawnPlacementType placementType = SpawnPlacementTypes.ON_GROUND;
     private Heightmap.Types heightmap = Heightmap.Types.MOTION_BLOCKING_NO_LEAVES;
     private SpawnPlacements.SpawnPredicate<T> spawnRules = AnimalSpawnRules::onGround;
@@ -44,6 +53,7 @@ public final class AnimalEntryBuilder<T extends AnimalBase> {
     }
 
     public AnimalEntryBuilder<T> category(MobCategory c)          { this.category = c; return this; }
+    /** Hitbox do ADULTO (largura, altura). */
     public AnimalEntryBuilder<T> size(float w, float h)           { this.width = w; this.height = h; return this; }
     public AnimalEntryBuilder<T> trackingRange(int blocks)        { this.trackingRange = blocks; return this; }
     public AnimalEntryBuilder<T> updateInterval(int ticks)        { this.updateInterval = ticks; return this; }
@@ -55,12 +65,21 @@ public final class AnimalEntryBuilder<T extends AnimalBase> {
         return this;
     }
 
+    /** Registra {@code <nome>_spawn_egg}. */
     public AnimalEntryBuilder<T> spawnEgg(int primaryColor, int secondaryColor) {
         this.hasEgg = true;
         this.eggPrimary = primaryColor;
         this.eggSecondary = secondaryColor;
         return this;
     }
+
+    /** DNA com cor propria do tint (RGB). Padrao: cor primaria do ovo (ou branco). */
+    public AnimalEntryBuilder<T> dna(int color)  { this.hasDna = true; this.dnaColor = color; return this; }
+    public AnimalEntryBuilder<T> noDna()         { this.hasDna = false; return this; }
+
+    /** Remains com cor propria do tint (RGB). Padrao: osso (0xE8E0C8). */
+    public AnimalEntryBuilder<T> remains(int color) { this.hasRemains = true; this.remainsColor = color; return this; }
+    public AnimalEntryBuilder<T> noRemains()        { this.hasRemains = false; return this; }
 
     public AnimalEntryBuilder<T> placement(SpawnPlacementType type, Heightmap.Types heightmap) {
         this.placementType = type;
@@ -90,13 +109,27 @@ public final class AnimalEntryBuilder<T extends AnimalBase> {
         DeferredHolder<EntityType<?>, EntityType<T>> type =
                 registrar.entityTypes().register(name, () -> typeBuilder.build(id.toString()));
 
-        DeferredItem<DeferredSpawnEggItem> egg = null;
+        DeferredItem<AnimalSpawnEggItem> egg = null;
         if (hasEgg) {
             egg = registrar.items().register(name + "_spawn_egg",
-                    () -> new DeferredSpawnEggItem(type, eggPrimary, eggSecondary, new Item.Properties()));
+                    () -> new AnimalSpawnEggItem(type, eggPrimary, eggSecondary, new Item.Properties()));
         }
 
-        AnimalEntry<T> entry = new AnimalEntry<>(id, type, egg, attributes, placementType, heightmap, spawnRules);
+        DeferredItem<AnimalDnaItem> dna = null;
+        int dnaTint = dnaColor >= 0 ? dnaColor : (hasEgg ? eggPrimary : 0xFFFFFF);
+        if (hasDna) {
+            dna = registrar.items().register(name + "_dna",
+                    () -> new AnimalDnaItem(type, new Item.Properties().stacksTo(16)));
+        }
+
+        DeferredItem<AnimalRemainsItem> remains = null;
+        if (hasRemains) {
+            remains = registrar.items().register(name + "_remains",
+                    () -> new AnimalRemainsItem(type, new Item.Properties().stacksTo(16)));
+        }
+
+        AnimalEntry<T> entry = new AnimalEntry<>(id, type, egg, dna, dnaTint, remains, remainsColor,
+                attributes, placementType, heightmap, spawnRules);
         registrar.track(entry);
         return entry;
     }

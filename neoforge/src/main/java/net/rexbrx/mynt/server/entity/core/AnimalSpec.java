@@ -55,6 +55,7 @@ public final class AnimalSpec {
     private final float carcassBite;
     @Nullable
     private final GrowthSpec growth;
+    private final float finalSize;
     private final AgeStageSpec ageStages;
     private final TextureSpec texture;
 
@@ -86,6 +87,7 @@ public final class AnimalSpec {
         this.carcass = b.carcass;
         this.carcassBite = b.carcassBite;
         this.growth = b.growth;
+        this.finalSize = b.finalSize;
         this.ageStages = b.ageStages;
         this.texture = b.texture;
     }
@@ -129,6 +131,11 @@ public final class AnimalSpec {
     /** null = sem crescimento por tamanho (usa a idade vanilla). */
     @Nullable
     public GrowthSpec growth()                      { return growth; }
+    /**
+     * Tamanho ADULTO = escala do modelo no render (padrao 1.0). Com {@link #growth()} o animal cresce de
+     * initial ate este valor. A hitbox continua sendo a do {@code .size(w, h)} do registro (do adulto).
+     */
+    public float finalSize()                        { return finalSize; }
     public AgeStageSpec ageStages()                 { return ageStages; }
     public TextureSpec texture()                    { return texture; }
 
@@ -160,6 +167,7 @@ public final class AnimalSpec {
         private CarcassSpec carcass = null;
         private float carcassBite = 15F;
         private GrowthSpec growth = null;
+        private float finalSize = 1.0F;
         private AgeStageSpec ageStages = AgeStageSpec.defaults();
         private TextureSpec texture = TextureSpec.defaults();
 
@@ -226,7 +234,17 @@ public final class AnimalSpec {
         public Builder carcass(CarcassSpec c)        { this.carcass = c; return this; }
         public Builder carcassBite(float v)          { this.carcassBite = v; return this; }
 
-        /** Crescimento por tamanho (inicial -> final) com atributos que crescem junto. */
+        /**
+         * Tamanho final (escala do modelo no render; padrao 1.0). Ex.: {@code .finalSize(1.3F)}.
+         * Vale com ou sem crescimento. A hitbox vem do .size() do registro: ajuste-a se mudar a escala.
+         */
+        public Builder finalSize(float size) {
+            if (size <= 0F) throw new IllegalArgumentException("finalSize deve ser > 0");
+            this.finalSize = size;
+            return this;
+        }
+
+        /** Crescimento por tamanho (inicial -> {@link #finalSize}) com atributos que crescem junto. */
         public Builder growth(GrowthSpec g)          { this.growth = g; return this; }
 
         /** Fases de vida (limiares, fases com textura, elder). Padrao: so a textura ADULT. */

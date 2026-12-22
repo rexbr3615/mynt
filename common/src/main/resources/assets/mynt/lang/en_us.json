@@ -1,0 +1,12 @@
+{
+  "item.mynt.dna": "%s DNA",
+  "item.mynt.remains": "%s Remains",
+  "item.mynt.spawn_egg": "%s Spawn Egg",
+  "itemGroup.mynt.spawn_eggs": "%s: Spawn Eggs",
+  "itemGroup.mynt.dna": "%s: DNA",
+  "itemGroup.mynt.remains": "%s: Remains",
+  "attribute.name.mynt.panic_speed": "Panic Speed",
+  "attribute.name.mynt.wander_radius": "Wander Radius",
+  "attribute.name.mynt.sight_range": "Sight Range",
+  "attribute.name.mynt.herd_spacing": "Herd Spacing"
+}

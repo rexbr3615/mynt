@@ -67,6 +67,7 @@ import net.rexbrx.mynt.server.entity.data.AnimalPersonality;
 import net.rexbrx.mynt.server.entity.data.HungerStatus;
 import net.rexbrx.mynt.server.entity.pathing.*;
 import net.rexbrx.mynt.resources.MyntIdentifier;
+import net.rexbrx.mynt.server.entity.registry.AnimalEntry;
 
 /**
  * Base abstrata para animais.
@@ -77,7 +78,7 @@ import net.rexbrx.mynt.resources.MyntIdentifier;
  *
  * <p>Subclasse minima: construtor + {@link #getSpec()} devolvendo um {@code static final}.
  */
-public abstract class AnimalBase extends MyntEukaryaEntity {
+public abstract class AnimalBase extends Animal {
     public static final int CARCASS_FALL_TICKS = 20;
 
     private static final EntityDataAccessor<Byte> DATA_SEX =
@@ -141,7 +142,7 @@ public abstract class AnimalBase extends MyntEukaryaEntity {
         builder.define(DATA_PERSONALITY, (byte) spec.personality().ordinal());
         builder.define(DATA_PURITY, (byte) spec.purity().ordinal());
         builder.define(DATA_CARCASS, (byte) 0);
-        builder.define(DATA_SIZE, spec.growth() != null ? spec.growth().finalSize() : 1.0F);
+        builder.define(DATA_SIZE, spec.finalSize());
         builder.define(DATA_AGE_STAGE, (byte) AgeStage.ADULT.ordinal());
     }
 
@@ -211,16 +212,16 @@ public abstract class AnimalBase extends MyntEukaryaEntity {
 
     public boolean isGrowthEnabled() { return getSpec().growth() != null; }
 
-    /** Tamanho adulto (tambem a escala do modelo). 1.0 se o crescimento esta desligado. */
+    /** Tamanho adulto (tambem a escala do modelo no render). Padrao 1.0; ver AnimalSpec.Builder#finalSize. */
     public float getFinalSize() {
-        GrowthSpec g = getSpec().growth();
-        return g == null ? 1.0F : g.finalSize();
+        return getSpec().finalSize();
     }
 
-    /** Tamanho ao nascer. */
+    /** Tamanho ao nascer (padrao final/8, como no Prelude). Igual ao final se nao ha crescimento. */
     public float getInitialSize() {
         GrowthSpec g = getSpec().growth();
-        return g == null ? 1.0F : g.initialSize();
+        if (g == null) return getFinalSize();
+        return g.initialSize() > 0F ? Math.min(g.initialSize(), getFinalSize()) : getFinalSize() / 8F;
     }
 
     public float getSyncedSize() {
@@ -231,7 +232,7 @@ public abstract class AnimalBase extends MyntEukaryaEntity {
     /** Passo de crescimento por 100 ticks (compat. com o Prelude). */
     public float growth() {
         GrowthSpec g = getSpec().growth();
-        return g == null ? 0F : (g.finalSize() - g.initialSize()) / (Math.max(1, g.growthTicks()) / 100F);
+        return g == null ? 0F : (getFinalSize() - getInitialSize()) / (Math.max(1, g.growthTicks()) / 100F);
     }
 
     /** 0.0 = recem-nascido, 1.0 = adulto completo (sem crescimento: sempre 1). */
@@ -247,9 +248,9 @@ public abstract class AnimalBase extends MyntEukaryaEntity {
         entityData.set(DATA_SIZE, Mth.clamp(size, getInitialSize(), getFinalSize()));
     }
 
-    /** Escala do MODELO (= tamanho final). O renderer da lib multiplica por isto. */
+    /** Escala do MODELO (= tamanho final, padrao 1.0). O renderer da lib multiplica por isto. */
     public float getModelScale() {
-        return isGrowthEnabled() ? getFinalSize() : 1.0F;
+        return getFinalSize();
     }
 
     /** Hook: ex. 0.5F com fome, 0F para pausar o crescimento. */
@@ -267,9 +268,8 @@ public abstract class AnimalBase extends MyntEukaryaEntity {
      */
     @Override
     public float getScale() {
-        GrowthSpec g = getSpec().growth();
-        if (g == null || g.finalSize() <= 0F) return super.getScale();
-        float ratio = Math.max(getSyncedSize() / g.finalSize(), 0.01F);
+        if (getSpec().growth() == null || getFinalSize() <= 0F) return super.getScale();
+        float ratio = Math.max(getSyncedSize() / getFinalSize(), 0.01F);
         return ratio * (float) getAttributeValue(Attributes.SCALE);
     }
 
@@ -340,8 +340,8 @@ public abstract class AnimalBase extends MyntEukaryaEntity {
         if (tickCount % GROWTH_INTERVAL_TICKS != 0) return;
 
         float current = getSyncedSize();
-        if (current >= g.finalSize()) return;
-        float step = (g.finalSize() - g.initialSize()) * GROWTH_INTERVAL_TICKS
+        if (current >= getFinalSize()) return;
+        float step = (getFinalSize() - getInitialSize()) * GROWTH_INTERVAL_TICKS
                 / Math.max(1, g.growthTicks()) * getGrowthSpeedMultiplier();
         setGrowthSize(current + step);
     }
@@ -791,8 +791,10 @@ public abstract class AnimalBase extends MyntEukaryaEntity {
             return;
         }
         if (isCarcass() && getCarcassStage() == CarcassStage.BONES) {
-            // ossos: sem loot normal, so ossos
+            // ossos: sem loot normal, so ossos + remains da especie (se registrado)
             spawnAtLocation(getBonesDrop());
+            ItemStack remains = getRemainsDrop();
+            if (!remains.isEmpty()) spawnAtLocation(remains);
             level().broadcastEntityEvent(this, (byte) 60);
             remove(RemovalReason.KILLED);
             return;
@@ -884,6 +886,12 @@ public abstract class AnimalBase extends MyntEukaryaEntity {
     /** Chamado no COMEDOR apos cada mordida. Padrao: vira fome. */
     public void onCarcassEaten(float amount) {
         addHunger(amount);
+    }
+
+    /** Remains da especie ({@code <nome>_remains}) soltos junto com os ossos; vazio se a especie nao tem. */
+    protected ItemStack getRemainsDrop() {
+        AnimalEntry<?> entry = AnimalEntry.find(getType());
+        return entry != null && entry.remains() != null ? new ItemStack(entry.remains().get()) : ItemStack.EMPTY;
     }
 
     /** Ossos soltos quando a carcaca em estagio BONES e destruida. */

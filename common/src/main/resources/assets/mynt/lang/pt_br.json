@@ -1,0 +1,12 @@
+{
+  "item.mynt.dna": "DNA de %s",
+  "item.mynt.remains": "Restos de %s",
+  "item.mynt.spawn_egg": "Ovo de Spawn de %s",
+  "itemGroup.mynt.spawn_eggs": "%s: Ovos de Spawn",
+  "itemGroup.mynt.dna": "%s: DNA",
+  "itemGroup.mynt.remains": "%s: Restos",
+  "attribute.name.mynt.panic_speed": "Velocidade de Panico",
+  "attribute.name.mynt.wander_radius": "Raio de Passeio",
+  "attribute.name.mynt.sight_range": "Alcance de Visao",
+  "attribute.name.mynt.herd_spacing": "Espacamento do Rebanho"
+}

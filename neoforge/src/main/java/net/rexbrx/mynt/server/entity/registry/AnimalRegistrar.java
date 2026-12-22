@@ -2,16 +2,23 @@ package net.rexbrx.mynt.server.entity.registry;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ItemLike;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
@@ -39,17 +46,26 @@ public final class AnimalRegistrar {
     private final DeferredRegister<EntityType<?>> entityTypes;
     private final DeferredRegister.Items items;
     private final DeferredRegister<SoundEvent> sounds;
+    private final DeferredRegister<CreativeModeTab> tabs;
     private final List<AnimalEntry<?>> entries = new ArrayList<>();
+    private boolean addToVanillaSpawnEggTab = false;
 
     private AnimalRegistrar(String modId) {
         this.modId = modId;
         this.entityTypes = DeferredRegister.create(Registries.ENTITY_TYPE, modId);
         this.items = DeferredRegister.createItems(modId);
         this.sounds = DeferredRegister.create(Registries.SOUND_EVENT, modId);
+        this.tabs = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, modId);
     }
 
     public static AnimalRegistrar create(String modId) {
         return new AnimalRegistrar(modId);
+    }
+
+    /** Alem da aba propria, tambem poe os ovos na aba "Spawn Eggs" do vanilla (padrao: nao). */
+    public AnimalRegistrar alsoAddToVanillaSpawnEggTab(boolean value) {
+        this.addToVanillaSpawnEggTab = value;
+        return this;
     }
 
     /** Chame uma vez no construtor do mod, DEPOIS de declarar todas as entradas. */
@@ -57,6 +73,16 @@ public final class AnimalRegistrar {
         entityTypes.register(modBus);
         items.register(modBus);
         sounds.register(modBus);
+
+        boolean any = false;
+        Function<AnimalEntry<?>, ItemLike> eggs = e -> e.spawnEgg();
+        Function<AnimalEntry<?>, ItemLike> dna = e -> e.dna();
+        Function<AnimalEntry<?>, ItemLike> remains = e -> e.remains();
+        if (anyItem(eggs))    { tabs.register("spawn_eggs", () -> buildTab("spawn_eggs", eggs)); any = true; }
+        if (anyItem(dna))     { tabs.register("dna", () -> buildTab("dna", dna)); any = true; }
+        if (anyItem(remains)) { tabs.register("remains", () -> buildTab("remains", remains)); any = true; }
+        if (any) tabs.register(modBus);
+
         modBus.addListener(this::onAttributes);
         modBus.addListener(this::onSpawnPlacements);
         modBus.addListener(this::onCreativeTab);
@@ -101,6 +127,27 @@ public final class AnimalRegistrar {
 
     void track(AnimalEntry<?> entry) { entries.add(entry); }
 
+    // ------------------------------------------------------------ abas criativas
+
+    private boolean anyItem(Function<AnimalEntry<?>, ItemLike> getter) {
+        return entries.stream().anyMatch(e -> getter.apply(e) != null);
+    }
+
+    private String modDisplayName() {
+        return ModList.get().getModContainerById(modId)
+                .map(c -> c.getModInfo().getDisplayName())
+                .orElse(modId);
+    }
+
+    private CreativeModeTab buildTab(String key, Function<AnimalEntry<?>, ItemLike> getter) {
+        List<ItemLike> content = entries.stream().map(getter).filter(Objects::nonNull).toList();
+        return CreativeModeTab.builder()
+                .title(Component.translatable("itemGroup.mynt." + key, modDisplayName()))
+                .icon(() -> new ItemStack(content.get(0)))
+                .displayItems((params, output) -> content.forEach(output::accept))
+                .build();
+    }
+
     // ------------------------------------------------------------ eventos
 
     private void onAttributes(EntityAttributeCreationEvent event) {
@@ -112,7 +159,7 @@ public final class AnimalRegistrar {
     }
 
     private void onCreativeTab(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
+        if (addToVanillaSpawnEggTab && event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
             entries.forEach(e -> {
                 if (e.spawnEgg() != null) event.accept(e.spawnEgg());
             });
