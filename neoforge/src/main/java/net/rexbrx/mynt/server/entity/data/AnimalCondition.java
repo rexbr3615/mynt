@@ -8,10 +8,13 @@ package net.rexbrx.mynt.server.entity.data;
  */
 public enum AnimalCondition {
     MALNOURISHED, HEALTH, COMATOSE, INFECTED, LOW_HEALTH, HUNGRY, OVERHEATING, POISONED, SEDATED,
-    SUFFOCATING, TAMED, WITHER, READY_TO_MATE, THIRSTY, STARVING, DEHYDRATED, FREEZING, SLEEPING, FLEEING;
+    SUFFOCATING, TAMED, WITHER, READY_TO_MATE, THIRSTY, STARVING, DEHYDRATED, FREEZING, SLEEPING, FLEEING,
+    // estados de postura/acao (animacoes sit/eat); novos valores SEMPRE no fim (bitmask)
+    SITTING, EATING;
 
     /** Condicoes que nao devem ser salvas (estado de goal, recalculado). */
     public boolean isTransient() {
-        return this == SLEEPING || this == FLEEING;
+        return this == SLEEPING || this == FLEEING || this == EATING;
     }
 }
+

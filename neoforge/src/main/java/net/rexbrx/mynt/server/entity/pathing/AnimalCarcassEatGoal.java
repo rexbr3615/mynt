@@ -72,6 +72,7 @@ public class AnimalCarcassEatGoal extends Goal {
         mob.getLookControl().setLookAt(target, 30.0F, 30.0F);
 
         if (!inReach()) {
+            mob.setEating(false);
             if (--repath <= 0) {
                 repath = adjustedTickDelay(10);
                 mob.getNavigation().moveTo(target, speed);
@@ -80,6 +81,7 @@ public class AnimalCarcassEatGoal extends Goal {
         }
 
         mob.getNavigation().stop();
+        mob.setEating(true);
         if (++biteTimer < BITE_INTERVAL) return;
         biteTimer = 0;
 
@@ -92,6 +94,7 @@ public class AnimalCarcassEatGoal extends Goal {
 
     @Override
     public void stop() {
+        mob.setEating(false);
         target = null;
         mob.getNavigation().stop();
     }

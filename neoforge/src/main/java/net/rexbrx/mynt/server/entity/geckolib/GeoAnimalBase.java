@@ -1,8 +1,10 @@
 package net.rexbrx.mynt.server.entity.geckolib;
 
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
@@ -12,6 +14,8 @@ import net.rexbrx.mynt.geckolib.animatable.GeoEntity;
 import net.rexbrx.mynt.geckolib.animatable.instance.AnimatableInstanceCache;
 import net.rexbrx.mynt.geckolib.animation.*;
 import net.rexbrx.mynt.geckolib.util.GeckoLibUtil;
+
+import javax.annotation.Nullable;
 
 /**
  * {@link AnimalBase} + GeckoLib. Registra dois controladores prontos:
@@ -26,70 +30,209 @@ import net.rexbrx.mynt.geckolib.util.GeckoLibUtil;
  */
 public abstract class GeoAnimalBase extends AnimalBase implements GeoEntity {
     public static final String LOCOMOTION = "locomotion";
+    public static final String POSTURE = "posture";
+    public static final String IDLE_EXTRA = "idle_extra";
     public static final String ACTION = "action";
     public static final String ATTACK_TRIGGER = "attack";
+    public static final String ROAR_TRIGGER = "roar";
+
+    private enum PosePhase { NONE, SLEEP, SIT, EAT, CARCASS }
 
     private static final Map<String, RawAnimation> LOOPS = new ConcurrentHashMap<>();
+    /** Ticks ignorados ao checar "animacao terminou" logo apos iniciar uma (o controlador ainda nao processou). */
+    private static final int FINISH_GRACE_TICKS = 2;
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
+    private GeoAnimalAnimations animationSet;
+
+    // estado de animacao (cliente)
+    private PosePhase shownPose = PosePhase.NONE;
+    private boolean transitioning;
+    private int transitionStartTick;
+    @Nullable
+    private String additivePlaying;
+    private int additiveStartTick;
+    private int additiveRollTick = -1;
 
     protected GeoAnimalBase(EntityType<? extends AnimalBase> type, Level level) {
         super(type, level);
     }
 
-    /** Nomes de animacao. Deve ser barato e estavel (chamado todo tick de render). */
+    /**
+     * Nomes de animacao. Padrao: {@code GeoAnimalAnimations.basic("animation.<id do tipo>")}.
+     * Chamado uma vez por entidade (cache).
+     */
     protected GeoAnimalAnimations animations() {
-        return GeoAnimalAnimations.DEFAULT;
+        return GeoAnimalAnimations.basic("animation." + BuiltInRegistries.ENTITY_TYPE.getKey(getType()).getPath());
     }
+
+    private GeoAnimalAnimations anims() {
+        if (animationSet == null) animationSet = animations();
+        return animationSet;
+    }
+
+    /** Media de ticks entre idle additives (1 em N chance por tick parado). */
+    protected int idleAdditiveOdds() { return 300; }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<GeoAnimalBase>(this, LOCOMOTION, 4, this::locomotion));
+        controllers.add(new AnimationController<GeoAnimalBase>(this, LOCOMOTION, 11, this::locomotion));
+        controllers.add(new AnimationController<GeoAnimalBase>(this, POSTURE, 11, this::posture));
+        controllers.add(new AnimationController<GeoAnimalBase>(this, IDLE_EXTRA, 11, this::idleExtra));
 
         AnimationController<GeoAnimalBase> action =
                 new AnimationController<GeoAnimalBase>(this, ACTION, 0, state -> PlayState.STOP);
-        String attack = animations().attack();
-        if (GeoAnimalAnimations.has(attack)) {
-            action.triggerableAnim(ATTACK_TRIGGER, RawAnimation.begin().then(attack, Animation.LoopType.PLAY_ONCE));
+        GeoAnimalAnimations a = anims();
+        if (GeoAnimalAnimations.has(a.attack())) {
+            action.triggerableAnim(ATTACK_TRIGGER, RawAnimation.begin().then(a.attack(), Animation.LoopType.PLAY_ONCE));
+        }
+        if (GeoAnimalAnimations.has(a.roar())) {
+            action.triggerableAnim(ROAR_TRIGGER, RawAnimation.begin().then(a.roar(), Animation.LoopType.PLAY_ONCE));
         }
         controllers.add(action);
     }
 
+    // ------------------------------------------------------------------ locomocao
+
     protected PlayState locomotion(AnimationState<GeoAnimalBase> state) {
-        GeoAnimalAnimations a = animations();
+        GeoAnimalAnimations a = anims();
+        boolean moving = state.isMoving();
+        boolean airborne = getSpec().mobility() == AnimalSpec.Mobility.FLYING && !onGround();
 
-        if (isCarcass()) {
-            return GeoAnimalAnimations.has(a.carcass())
-                    ? state.setAndContinue(loop(a.carcass()))
-                    : PlayState.STOP;
+        String name;
+        if (airborne) {
+            name = moving ? GeoAnimalAnimations.first(a.fly(), a.walk())
+                    : GeoAnimalAnimations.first(a.flyHover(), a.fly());
+        } else if (isInWaterOrBubble()) {
+            name = moving ? GeoAnimalAnimations.first(a.swim(), a.walk())
+                    : GeoAnimalAnimations.first(a.swimHover(), a.swim());
+        } else if (moving) {
+            name = isFleeing() ? GeoAnimalAnimations.first(a.run(), a.walk()) : a.walk();
+        } else {
+            name = null;
         }
-
-        if (isAnimalAsleep() && GeoAnimalAnimations.has(a.sleep())) {
-            return state.setAndContinue(loop(a.sleep()));
-        }
-
-        boolean flying = getSpec().mobility() == AnimalSpec.Mobility.FLYING && !onGround();
-        if (flying && GeoAnimalAnimations.has(a.fly())) {
-            return state.setAndContinue(loop(a.fly()));
-        }
-
-        if (state.isMoving()) {
-            if (isInWaterOrBubble() && GeoAnimalAnimations.has(a.swim())) {
-                return state.setAndContinue(loop(a.swim()));
-            }
-            if (isFleeing() && GeoAnimalAnimations.has(a.run())) {
-                return state.setAndContinue(loop(a.run()));
-            }
-            if (GeoAnimalAnimations.has(a.walk())) {
-                return state.setAndContinue(loop(a.walk()));
-            }
-        }
-        return state.setAndContinue(loop(a.idle()));
+        return state.setAndContinue(loop(GeoAnimalAnimations.has(name) ? name : a.idle()));
     }
+
+    // ------------------------------------------------------------------ posturas
+
+    private PosePhase wantedPose() {
+        if (isCarcass()) return PosePhase.CARCASS;
+        if (isAnimalAsleep()) return PosePhase.SLEEP;
+        if (isAnimalSitting()) return PosePhase.SIT;
+        if (isEating()) return PosePhase.EAT;
+        return PosePhase.NONE;
+    }
+
+    @Nullable
+    private String loopOf(PosePhase p) {
+        GeoAnimalAnimations a = anims();
+        return switch (p) {
+            case SLEEP -> a.sleep();
+            case SIT -> a.sit();
+            case EAT -> a.eat();
+            case CARCASS -> a.carcass();
+            default -> null;
+        };
+    }
+
+    @Nullable
+    private String inOf(PosePhase p) {
+        GeoAnimalAnimations a = anims();
+        return switch (p) {
+            case SLEEP -> a.sleepIn();
+            case SIT -> a.sitIn();
+            case EAT -> a.eatIn();
+            default -> null;
+        };
+    }
+
+    @Nullable
+    private String outOf(PosePhase p) {
+        GeoAnimalAnimations a = anims();
+        return switch (p) {
+            case SLEEP -> a.sleepOut();
+            case SIT -> a.sitOut();
+            case EAT -> a.eatOut();
+            default -> null;
+        };
+    }
+
+    protected PlayState posture(AnimationState<GeoAnimalBase> state) {
+        AnimationController<GeoAnimalBase> controller = state.getController();
+
+        if (transitioning) {      // tocando uma animacao _out: espera terminar
+            if (tickCount - transitionStartTick > FINISH_GRACE_TICKS && controller.hasAnimationFinished()) {
+                transitioning = false;
+            } else {
+                return PlayState.CONTINUE;
+            }
+        }
+
+        PosePhase want = wantedPose();
+        if (want == shownPose) {
+            String loop = loopOf(want);
+            if (want == PosePhase.NONE || !GeoAnimalAnimations.has(loop)) return PlayState.STOP;
+            return state.setAndContinue(loop(loop));
+        }
+
+        String out = outOf(shownPose);                 // saindo da postura atual
+        if (shownPose != PosePhase.NONE && GeoAnimalAnimations.has(out)) {
+            shownPose = PosePhase.NONE;
+            transitioning = true;
+            transitionStartTick = tickCount;
+            return state.setAndContinue(RawAnimation.begin().then(out, Animation.LoopType.PLAY_ONCE));
+        }
+
+        shownPose = want;                              // entrando na nova postura
+        String loop = loopOf(want);
+        if (want == PosePhase.NONE || !GeoAnimalAnimations.has(loop)) return PlayState.STOP;
+        String in = inOf(want);
+        if (GeoAnimalAnimations.has(in)) {
+            return state.setAndContinue(RawAnimation.begin().then(in, Animation.LoopType.PLAY_ONCE).thenLoop(loop));
+        }
+        return state.setAndContinue(loop(loop));
+    }
+
+    // ------------------------------------------------------------------ idle additives
+
+    protected PlayState idleExtra(AnimationState<GeoAnimalBase> state) {
+        List<String> extras = anims().idleAdditives();
+        if (extras.isEmpty()) return PlayState.STOP;
+
+        boolean calm = !state.isMoving() && shownPose == PosePhase.NONE && !transitioning && !isFleeing()
+                && onGround() && !isInWaterOrBubble() && !isCarcass();
+
+        if (additivePlaying != null) {
+            boolean done = tickCount - additiveStartTick > FINISH_GRACE_TICKS
+                    && state.getController().hasAnimationFinished();
+            if (!calm || done) {
+                additivePlaying = null;
+                return PlayState.STOP;
+            }
+            return PlayState.CONTINUE;
+        }
+        if (!calm || tickCount == additiveRollTick) return PlayState.STOP;
+
+        additiveRollTick = tickCount;                  // 1 sorteio por tick (o predicate roda por frame)
+        if (getRandom().nextInt(Math.max(1, idleAdditiveOdds())) != 0) return PlayState.STOP;
+
+        String pick = extras.get(getRandom().nextInt(extras.size()));
+        additivePlaying = pick;
+        additiveStartTick = tickCount;
+        return state.setAndContinue(RawAnimation.begin().then(pick, Animation.LoopType.PLAY_ONCE));
+    }
+
+    // ------------------------------------------------------------------ acoes
 
     /** Dispara a animacao de ataque (server-side; sincroniza com os clientes). */
     public void triggerAttack() {
         if (!level().isClientSide) triggerAnim(ACTION, ATTACK_TRIGGER);
+    }
+
+    /** Dispara a animacao de rugido (server-side). Use a vontade: ao avistar um alvo, ao ser ferido... */
+    public void triggerRoar() {
+        if (!level().isClientSide) triggerAnim(ACTION, ROAR_TRIGGER);
     }
 
     @Override

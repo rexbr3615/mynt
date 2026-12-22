@@ -56,6 +56,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.fluids.FluidType;
+import net.rexbrx.mynt.MyntConstants;
 import net.rexbrx.mynt.server.entity.MyntEukaryaEntity;
 import net.rexbrx.mynt.server.entity.attribute.AnimalAttributeHelper;
 import net.rexbrx.mynt.server.entity.attribute.AnimalAttributeOverrides;
@@ -78,7 +79,7 @@ import net.rexbrx.mynt.server.entity.registry.AnimalEntry;
  *
  * <p>Subclasse minima: construtor + {@link #getSpec()} devolvendo um {@code static final}.
  */
-public abstract class AnimalBase extends MyntEukaryaEntity {
+public abstract class AnimalBase extends Animal {
     public static final int CARCASS_FALL_TICKS = 20;
 
     private static final EntityDataAccessor<Byte> DATA_SEX =
@@ -190,6 +191,13 @@ public abstract class AnimalBase extends MyntEukaryaEntity {
     public boolean isAnimalAsleep()        { return hasCondition(AnimalCondition.SLEEPING); }
     public void setAnimalAsleep(boolean v) { setCondition(AnimalCondition.SLEEPING, v); }
     public boolean isFleeing()             { return hasCondition(AnimalCondition.FLEEING); }
+
+    /** Sentado (animacoes sit_in/sit/sit_out). Persistente; AnimalSitGoal impede o animal de andar. */
+    public boolean isAnimalSitting()        { return hasCondition(AnimalCondition.SITTING); }
+    public void setAnimalSitting(boolean v) { setCondition(AnimalCondition.SITTING, v); }
+    /** Comendo (animacoes eat_in/eat/eat_out). A lib liga ao comer carcacas; ligue voce mesmo em outras comidas. */
+    public boolean isEating()               { return hasCondition(AnimalCondition.EATING); }
+    public void setEating(boolean v)        { setCondition(AnimalCondition.EATING, v); }
     public void setFleeing(boolean v)      { setCondition(AnimalCondition.FLEEING, v); }
 
     /** True se, pelo ciclo dia/noite, esta na hora de dormir. */
@@ -549,6 +557,7 @@ public abstract class AnimalBase extends MyntEukaryaEntity {
         if (spec.mobility() == AnimalSpec.Mobility.GROUND || spec.mobility() == AnimalSpec.Mobility.CLIMBER) {
             goalSelector.addGoal(0, new FloatGoal(this));
         }
+        goalSelector.addGoal(0, new AnimalSitGoal(this));
         goalSelector.addGoal(1, new AnimalFleeGoal(this));
         goalSelector.addGoal(2, new AnimalSleepGoal(this));
         goalSelector.addGoal(3, new BreedGoal(this, 1.0D));
@@ -825,6 +834,8 @@ public abstract class AnimalBase extends MyntEukaryaEntity {
         clearFire();
         setAnimalAsleep(false);
         setFleeing(false);
+        setAnimalSitting(false);
+        setEating(false);
         resetLove();
 
         carcassAge = 0;
