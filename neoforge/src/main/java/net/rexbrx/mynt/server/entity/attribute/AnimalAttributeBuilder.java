@@ -54,6 +54,11 @@ public final class AnimalAttributeBuilder {
         return create().health(6).speed(1.0).waterEfficiency(1.0).panicSpeed(1.6).wanderRadius(20);
     }
 
+    /** Semi-aquatico (nada na superficie): metade da resistencia da agua. */
+    public static AnimalAttributeBuilder semiAquatic() {
+        return create().health(14).speed(0.22).waterEfficiency(0.7).panicSpeed(1.6).wanderRadius(24);
+    }
+
     /** Voador. */
     public static AnimalAttributeBuilder flyer() {
         return create().health(6).speed(0.2).flyingSpeed(0.4).panicSpeed(1.5).wanderRadius(28)

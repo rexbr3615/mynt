@@ -49,8 +49,7 @@ public abstract class GeoAnimalBase extends AnimalBase implements GeoEntity {
     private PosePhase shownPose = PosePhase.NONE;
     private boolean transitioning;
     private int transitionStartTick;
-    @Nullable
-    private String additivePlaying;
+    @Nullable private String additivePlaying;
     private int additiveStartTick;
     private int additiveRollTick = -1;
 
@@ -71,17 +70,24 @@ public abstract class GeoAnimalBase extends AnimalBase implements GeoEntity {
         return animationSet;
     }
 
+    /** Ticks de mistura (transitionTick) entre animacoes nos controladores locomotion/posture/idle_extra. Padrao 11. */
+    protected int transitionTicks() { return 11; }
+
+    /** Mistura do controlador de acoes (attack/roar). Padrao 0: o golpe nao pode ser "diluido". */
+    protected int actionTransitionTicks() { return 0; }
+
     /** Media de ticks entre idle additives (1 em N chance por tick parado). */
     protected int idleAdditiveOdds() { return 300; }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<GeoAnimalBase>(this, LOCOMOTION, 11, this::locomotion));
-        controllers.add(new AnimationController<GeoAnimalBase>(this, POSTURE, 11, this::posture));
-        controllers.add(new AnimationController<GeoAnimalBase>(this, IDLE_EXTRA, 11, this::idleExtra));
+        int blend = transitionTicks();
+        controllers.add(new AnimationController<GeoAnimalBase>(this, LOCOMOTION, blend, this::locomotion));
+        controllers.add(new AnimationController<GeoAnimalBase>(this, POSTURE, blend, this::posture));
+        controllers.add(new AnimationController<GeoAnimalBase>(this, IDLE_EXTRA, blend, this::idleExtra));
 
         AnimationController<GeoAnimalBase> action =
-                new AnimationController<GeoAnimalBase>(this, ACTION, 0, state -> PlayState.STOP);
+                new AnimationController<GeoAnimalBase>(this, ACTION, actionTransitionTicks(), state -> PlayState.STOP);
         GeoAnimalAnimations a = anims();
         if (GeoAnimalAnimations.has(a.attack())) {
             action.triggerableAnim(ATTACK_TRIGGER, RawAnimation.begin().then(a.attack(), Animation.LoopType.PLAY_ONCE));

@@ -69,9 +69,14 @@ public final class AnimalPathing {
             case GROUND, CLIMBER -> LandRandomPos.getPos(mob, horizontal, vertical);
             case AMPHIBIOUS -> mob.getRandom().nextFloat() < 0.6F
                     ? orElse(LandRandomPos.getPos(mob, horizontal, vertical),
-                             () -> sampleReachable(mob, horizontal, vertical, 12, p -> isWater(mob.level(), p)))
+                    () -> sampleReachable(mob, horizontal, vertical, 12, p -> isWater(mob.level(), p)))
                     : orElse(sampleReachable(mob, horizontal, vertical, 12, p -> isWater(mob.level(), p)),
-                             () -> LandRandomPos.getPos(mob, horizontal, vertical));
+                    () -> LandRandomPos.getPos(mob, horizontal, vertical));
+            case SEMI_AQUATIC -> mob.getRandom().nextFloat() < 0.4F
+                    ? orElse(sampleReachable(mob, horizontal, vertical, 12, p -> isWaterSurface(mob.level(), p)),
+                    () -> LandRandomPos.getPos(mob, horizontal, vertical))
+                    : orElse(LandRandomPos.getPos(mob, horizontal, vertical),
+                    () -> sampleReachable(mob, horizontal, vertical, 12, p -> isWaterSurface(mob.level(), p)));
             case WATER -> sampleReachable(mob, horizontal, vertical, 16, p -> isWater(mob.level(), p));
             case FLYING -> sampleReachable(mob, horizontal, vertical, 16, p -> isOpenAir(mob.level(), p));
         };
@@ -86,6 +91,8 @@ public final class AnimalPathing {
             case GROUND, CLIMBER -> LandRandomPos.getPosTowards(mob, horizontal, vertical, target);
             case AMPHIBIOUS -> orElse(LandRandomPos.getPosTowards(mob, horizontal, vertical, target),
                     () -> sampleReachable(mob, horizontal, vertical, 12, p -> isWater(mob.level(), p) && closer.test(p)));
+            case SEMI_AQUATIC -> orElse(LandRandomPos.getPosTowards(mob, horizontal, vertical, target),
+                    () -> sampleReachable(mob, horizontal, vertical, 12, p -> isWaterSurface(mob.level(), p) && closer.test(p)));
             case WATER -> sampleReachable(mob, horizontal, vertical, 16, p -> isWater(mob.level(), p) && closer.test(p));
             case FLYING -> sampleReachable(mob, horizontal, vertical, 16, p -> isOpenAir(mob.level(), p) && closer.test(p));
         };
@@ -100,6 +107,9 @@ public final class AnimalPathing {
             case GROUND, CLIMBER -> LandRandomPos.getPosAway(mob, horizontal, vertical, threat);
             case AMPHIBIOUS -> orElse(LandRandomPos.getPosAway(mob, horizontal, vertical, threat),
                     () -> sampleReachable(mob, horizontal, vertical, 12, p -> isWater(mob.level(), p) && farther.test(p)));
+            // semi-aquatico foge PARA a agua (predadores terrestres nao o seguem) antes de tentar terra
+            case SEMI_AQUATIC -> orElse(sampleReachable(mob, horizontal, vertical, 12, p -> isWaterSurface(mob.level(), p) && farther.test(p)),
+                    () -> LandRandomPos.getPosAway(mob, horizontal, vertical, threat));
             case WATER -> sampleReachable(mob, horizontal, vertical, 16, p -> isWater(mob.level(), p) && farther.test(p));
             case FLYING -> sampleReachable(mob, horizontal, vertical, 16, p -> isOpenAir(mob.level(), p) && farther.test(p));
         };
@@ -130,6 +140,11 @@ public final class AnimalPathing {
 
     public static boolean isWater(LevelReader level, BlockPos pos) {
         return level.getFluidState(pos).is(FluidTags.WATER);
+    }
+
+    /** Agua com ar logo acima (posicao de nado na superficie). */
+    public static boolean isWaterSurface(LevelReader level, BlockPos pos) {
+        return isWater(level, pos) && level.getBlockState(pos.above()).isAir();
     }
 
     public static boolean isOpenAir(LevelReader level, BlockPos pos) {

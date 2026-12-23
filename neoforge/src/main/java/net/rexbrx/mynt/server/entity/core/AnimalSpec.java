@@ -14,6 +14,7 @@ import net.minecraft.world.level.pathfinder.PathType;
 import net.rexbrx.mynt.server.entity.data.AnimalDiet;
 import net.rexbrx.mynt.server.entity.data.AnimalDnaPurity;
 import net.rexbrx.mynt.server.entity.data.AnimalPersonality;
+import net.rexbrx.mynt.server.entity.data.BirthType;
 
 import javax.annotation.Nullable;
 
@@ -23,7 +24,12 @@ import javax.annotation.Nullable;
  * (o construtor do Mob ja precisa dela para criar navegacao e goals).
  */
 public final class AnimalSpec {
-    public enum Mobility { GROUND, CLIMBER, WATER, AMPHIBIOUS, FLYING }
+    /**
+     * GROUND: terrestre. CLIMBER: escala paredes. WATER: so agua (respira debaixo d'agua). AMPHIBIOUS: respira dentro
+     * e fora d'agua (nada em 3D). SEMI_AQUATIC: terrestre que respira AR e nada na SUPERFICIE (capivara, hipopotamo):
+     * passeia pela agua sem evita-la e foge para ela. FLYING: voa.
+     */
+    public enum Mobility { GROUND, CLIMBER, WATER, AMPHIBIOUS, SEMI_AQUATIC, FLYING }
     public enum Activity { DIURNAL, NOCTURNAL, CREPUSCULAR, CATHEMERAL }
 
     private final Mobility mobility;
@@ -53,6 +59,9 @@ public final class AnimalSpec {
     @Nullable
     private final CarcassSpec carcass;
     private final float carcassBite;
+    private final BirthType birthType;
+    private final RotationSpec rotation;
+    private final float foodNutrition;
     @Nullable
     private final GrowthSpec growth;
     private final float finalSize;
@@ -86,6 +95,9 @@ public final class AnimalSpec {
         this.turnSpeed = b.turnSpeed;
         this.carcass = b.carcass;
         this.carcassBite = b.carcassBite;
+        this.birthType = b.birthType;
+        this.rotation = b.rotation;
+        this.foodNutrition = b.foodNutrition;
         this.growth = b.growth;
         this.finalSize = b.finalSize;
         this.ageStages = b.ageStages;
@@ -128,6 +140,10 @@ public final class AnimalSpec {
     public CarcassSpec carcass()                    { return carcass; }
     /** Quanto de carne este animal arranca por mordida ao comer carcacas. */
     public float carcassBite()                      { return carcassBite; }
+    public BirthType birthType()                    { return birthType; }
+    public RotationSpec rotation()                  { return rotation; }
+    /** Fome recuperada por unidade de comida comida do chao (padrao 20, como no Prelude). */
+    public float foodNutrition()                    { return foodNutrition; }
     /** null = sem crescimento por tamanho (usa a idade vanilla). */
     @Nullable
     public GrowthSpec growth()                      { return growth; }
@@ -166,6 +182,9 @@ public final class AnimalSpec {
         private float turnSpeed = 1.0F;
         private CarcassSpec carcass = null;
         private float carcassBite = 15F;
+        private BirthType birthType = BirthType.LIVE_BIRTH;
+        private RotationSpec rotation = RotationSpec.disabled();
+        private float foodNutrition = 20F;
         private GrowthSpec growth = null;
         private float finalSize = 1.0F;
         private AgeStageSpec ageStages = AgeStageSpec.defaults();
@@ -174,7 +193,7 @@ public final class AnimalSpec {
         public Builder mobility(Mobility m)  { this.mobility = m; return this; }
         public Builder activity(Activity a)  { this.activity = a; return this; }
 
-        /** Dieta; tambem define a comida aceita (tags animallib:foods/*), a menos que {@code food(...)} seja usado. */
+        /** Dieta; tambem define a comida aceita (tags mynt:foods/*), a menos que {@code food(...)} seja usado. */
         public Builder diet(AnimalDiet d)    { this.diet = d; return this; }
 
         public Builder food(Predicate<ItemStack> p) { this.food = p; return this; }
@@ -223,6 +242,7 @@ public final class AnimalSpec {
             return this;
         }
         public Builder hunger(float max)             { return hunger(max, 100, 0.5F); }
+
         /** Dano por fome quando chega a zero (pode ser desligado em runtime via AnimalBase#starvationEnabled). */
         public Builder starves(boolean v, float damage) { this.starves = v; this.starvationDamage = damage; return this; }
 
@@ -233,6 +253,16 @@ public final class AnimalSpec {
         /** Habilita carcaca (o animal cai no chao em vez de sumir). */
         public Builder carcass(CarcassSpec c)        { this.carcass = c; return this; }
         public Builder carcassBite(float v)          { this.carcassBite = v; return this; }
+
+        /** LIVE_BIRTH (padrao) ou EGG (ovos: Etapa 7; por ora chama o gancho onEggBirth). */
+        public Builder birthType(BirthType t)        { this.birthType = t; return this; }
+
+        /** Liga a rotacao customizada do Prelude com os numeros padrao (use junto de {@link #turnSpeed}). */
+        public Builder customRotation()              { this.rotation = RotationSpec.enabled(); return this; }
+        public Builder rotation(RotationSpec r)      { this.rotation = r; return this; }
+
+        /** Fome recuperada por item de comida do chao. */
+        public Builder foodNutrition(float v)        { this.foodNutrition = v; return this; }
 
         /**
          * Tamanho final (escala do modelo no render; padrao 1.0). Ex.: {@code .finalSize(1.3F)}.

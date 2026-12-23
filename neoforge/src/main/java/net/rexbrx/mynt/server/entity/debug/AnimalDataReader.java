@@ -35,7 +35,7 @@ import net.rexbrx.mynt.server.entity.data.FoodCategory;
 import net.rexbrx.mynt.server.entity.registry.AnimalEntry;
 
 /**
- * LEITOR de animais da AnimalLib: le (sem alterar nada) o estado de um {@link AnimalBase} e monta um
+ * LEITOR de animais da mynt: le (sem alterar nada) o estado de um {@link AnimalBase} e monta um
  * {@link Report}. Usa so a API publica da lib + reflexao para os campos internos (privados) -
  * nenhuma classe da lib precisa saber que ele existe.
  *
@@ -69,7 +69,7 @@ public final class AnimalDataReader {
         ResourceLocation typeId = BuiltInRegistries.ENTITY_TYPE.getKey(a.getType());
         String libVersion = ModList.get().getModContainerById(MyntConstants.MODID)
                 .map(c -> c.getModInfo().getVersion().toString()).orElse("?");
-        String header = "Mynt Analyzer v" + libVersion + " | " + typeId + " | uuid " + a.getUUID()
+        String header = "mynt Analyzer v" + libVersion + " | " + typeId + " | uuid " + a.getUUID()
                 + " | " + LocalDateTime.now().format(ISO);
 
         List<Section> sections = new ArrayList<>();
@@ -93,7 +93,7 @@ public final class AnimalDataReader {
         }
         for (Class<?> c : chain) {
             boolean lib = c == AnimalBase.class;
-            sections.add(new Section("Campos internos - " + c.getSimpleName() + (lib ? " (AnimalLib)" : " (subclasse)"),
+            sections.add(new Section("Campos internos - " + c.getSimpleName() + (lib ? " (mynt)" : " (subclasse)"),
                     false, FieldDumper.dump(a, c)));
         }
         return new Report(typeId.getPath(), header, sections);
@@ -133,7 +133,8 @@ public final class AnimalDataReader {
         l.add(new Line("dna_purity", a.getPurity().name()));
         l.add(new Line("is_baby / vanilla_age", a.isBaby() + " / " + a.getAge()));
         l.add(new Line("in_love", String.valueOf(a.isInLove())));
-        l.add(new Line("asleep / fleeing", a.isAnimalAsleep() + " / " + a.isFleeing()));
+        l.add(new Line("asleep / fleeing / sitting / eating",
+                a.isAnimalAsleep() + " / " + a.isFleeing() + " / " + a.isAnimalSitting() + " / " + a.isEating()));
         StringJoiner conds = new StringJoiner(", ");
         for (AnimalCondition c : a.getConditions()) conds.add(c.name());
         l.add(new Line("conditions", conds.length() == 0 ? "(nenhuma)" : conds.toString()));
@@ -275,8 +276,12 @@ public final class AnimalDataReader {
         l.add(new Line("texture (species / folder)", (s.texture().species() == null ? "(id do tipo)" : s.texture().species()) + " / " + s.texture().folder()));
         CarcassSpec c = s.carcass();
         l.add(new Line("carcass", c == null ? "desligado" : "fresh=" + c.freshTicks() + " decay=" + c.decayTicks()
-                + " bones=" + c.bonesTicks() + " meat=" + n(c.meat()) + " hp=" + n(c.healthFraction() * 100.0) + "%"));
+                                                            + " bones=" + c.bonesTicks() + " meat=" + n(c.meat()) + " hp=" + n(c.healthFraction() * 100.0) + "%"));
         l.add(new Line("carcass_bite", n(s.carcassBite())));
+        l.add(new Line("birth_type", s.birthType().name()));
+        l.add(new Line("rotation", "custom=" + s.rotation().custom() + " follow=" + n(s.rotation().followSpeed())
+                + " minMaxYaw=" + n(s.rotation().minMaxYaw()) + " sprintX=" + n(s.rotation().sprintMultiplier())));
+        l.add(new Line("food_nutrition", n(s.foodNutrition())));
         l.add(new Line("gene_spread", s.geneSpread().isEmpty() ? "(nenhum)" : ""));
         s.geneSpread().forEach((attr, spread) -> l.add(new Line("  gene " + name(attr), "+-" + n(spread * 100.0) + " %")));
         l.add(new Line("mutation", n(s.mutation())));

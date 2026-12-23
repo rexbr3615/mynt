@@ -53,6 +53,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.fluids.FluidType;
@@ -62,10 +63,10 @@ import net.rexbrx.mynt.server.entity.attribute.AnimalAttributeHelper;
 import net.rexbrx.mynt.server.entity.attribute.AnimalAttributeOverrides;
 import net.rexbrx.mynt.server.entity.attribute.AnimalGenes;
 import net.rexbrx.mynt.server.entity.attribute.AnimalLibAttributes;
-import net.rexbrx.mynt.server.entity.data.AnimalCondition;
-import net.rexbrx.mynt.server.entity.data.AnimalDnaPurity;
-import net.rexbrx.mynt.server.entity.data.AnimalPersonality;
-import net.rexbrx.mynt.server.entity.data.HungerStatus;
+import net.rexbrx.mynt.server.entity.control.AnimalBodyRotationControl;
+import net.rexbrx.mynt.server.entity.control.AnimalLookControl;
+import net.rexbrx.mynt.server.entity.control.AnimalMoveControl;
+import net.rexbrx.mynt.server.entity.data.*;
 import net.rexbrx.mynt.server.entity.pathing.*;
 import net.rexbrx.mynt.resources.MyntIdentifier;
 import net.rexbrx.mynt.server.entity.registry.AnimalEntry;
@@ -123,8 +124,13 @@ public abstract class AnimalBase extends Animal {
         super(type, level);
         AnimalSpec spec = getSpec();
         spec.maluses().forEach(this::setPathfindingMalus);
+        if (spec.mobility() == AnimalSpec.Mobility.SEMI_AQUATIC) {      // semi-aquatico nao evita a agua (salvo malus explicito)
+            if (!spec.maluses().containsKey(PathType.WATER)) setPathfindingMalus(PathType.WATER, 0.0F);
+            if (!spec.maluses().containsKey(PathType.WATER_BORDER)) setPathfindingMalus(PathType.WATER_BORDER, 0.0F);
+        }
         this.moveControl = createMoveControl(spec);
         this.lookControl = createLookControl(spec);
+        setPersistenceRequired();                             // animais da lib NUNCA despawnam
     }
 
     /** DEVE devolver uma constante estatica (e chamado durante o construtor de Mob). */
@@ -432,7 +438,7 @@ public abstract class AnimalBase extends Animal {
     @Override
     protected PathNavigation createNavigation(Level level) {
         return switch (getSpec().mobility()) {
-            case GROUND -> {
+            case GROUND, SEMI_AQUATIC -> {
                 GroundPathNavigation nav = new GroundPathNavigation(this, level);
                 nav.setCanFloat(true);
                 yield nav;
@@ -455,18 +461,53 @@ public abstract class AnimalBase extends Animal {
         return switch (spec.mobility()) {
             case FLYING -> new FlyingMoveControl(this, 20, true);
             case WATER -> new SmoothSwimmingMoveControl(this, 85, 10, 0.02F, 0.1F, true);
-            default -> new MoveControl(this);
+            default -> spec.rotation().custom() ? new AnimalMoveControl(this) : new MoveControl(this);
         };
     }
 
     /** Idem: sobrescreva para um LookControl proprio. */
     protected LookControl createLookControl(AnimalSpec spec) {
-        return spec.mobility() == AnimalSpec.Mobility.WATER ? new SmoothSwimmingLookControl(this, 10) : new LookControl(this);
+        if (spec.mobility() == AnimalSpec.Mobility.WATER) return new SmoothSwimmingLookControl(this, 10);
+        return spec.rotation().custom() ? new AnimalLookControl(this) : new LookControl(this);
     }
 
     /** 0..1 - use nos seus controles de rotacao no lugar de VOLATILEDATA.getIsleTurnLikeSpeed(). */
     public float getTurnSpeed() {
         return Mth.clamp(getSpec().turnSpeed(), 0F, 1F);
+    }
+
+    // ------------------------------------------------------------------ rotacao customizada (ex-PreludeEntity)
+
+    /**
+     * Rotacao customizada ligada? Padrao: {@code spec.rotation().custom()}. Sobrescreva para ligar a uma config
+     * em tempo de execucao (ex.: {@code return super.customRotationEnabled() && Config.eer;}). Quando false, os
+     * controles se comportam como os do vanilla.
+     */
+    public boolean customRotationEnabled() {
+        return getSpec().rotation().custom();
+    }
+
+    /** Velocidade de giro 0..1: {@code turnSpeed}, multiplicada correndo/fugindo. 1.0 com a rotacao desligada. */
+    public float getTurnSpd() {
+        if (!customRotationEnabled()) return 1.0F;
+        float base = getTurnSpeed();
+        return isSprinting() || isFleeing() ? base * getSpec().rotation().sprintMultiplier() : base;
+    }
+
+    /** Quanto do giro o corpo acompanha por tick (spec.rotation().followSpeed(), padrao 0.3). */
+    public float getFollowSpd() {
+        return getSpec().rotation().followSpeed();
+    }
+
+    /** Giro maximo por tick em graus: {@code max(minMaxYaw, turnSpd x 180)}. */
+    public float getMaxYaw() {
+        return Math.max(getSpec().rotation().minMaxYaw(), getTurnSpd() * 180.0F);
+    }
+
+    /** Corpo/cabeca customizados (so se a spec ligar; chamado no super() do Mob, por isso usa so a spec). */
+    @Override
+    protected BodyRotationControl createBodyControl() {
+        return getSpec().rotation().custom() ? new AnimalBodyRotationControl(this) : super.createBodyControl();
     }
 
     @Override
@@ -487,7 +528,7 @@ public abstract class AnimalBase extends Animal {
     @Override
     public float getWalkTargetValue(BlockPos pos, LevelReader level) {
         return switch (getSpec().mobility()) {
-            case GROUND, CLIMBER, AMPHIBIOUS -> super.getWalkTargetValue(pos, level);
+            case GROUND, CLIMBER, AMPHIBIOUS, SEMI_AQUATIC -> super.getWalkTargetValue(pos, level);
             case WATER -> level.getFluidState(pos).is(FluidTags.WATER) ? 10.0F : -1.0F;
             case FLYING -> 0.0F;
         };
@@ -554,7 +595,8 @@ public abstract class AnimalBase extends Animal {
     @Override
     protected void registerGoals() {
         AnimalSpec spec = getSpec();
-        if (spec.mobility() == AnimalSpec.Mobility.GROUND || spec.mobility() == AnimalSpec.Mobility.CLIMBER) {
+        if (spec.mobility() == AnimalSpec.Mobility.GROUND || spec.mobility() == AnimalSpec.Mobility.CLIMBER
+                || spec.mobility() == AnimalSpec.Mobility.SEMI_AQUATIC) {
             goalSelector.addGoal(0, new FloatGoal(this));
         }
         goalSelector.addGoal(0, new AnimalSitGoal(this));
@@ -563,6 +605,9 @@ public abstract class AnimalBase extends Animal {
         goalSelector.addGoal(3, new BreedGoal(this, 1.0D));
         goalSelector.addGoal(4, new TemptGoal(this, 1.1D, this::isFood, false));
         goalSelector.addGoal(5, new FollowParentGoal(this, 1.1D));
+        if (spec.diet() != AnimalDiet.NONE && spec.maxHunger() > 0F) {
+            goalSelector.addGoal(5, new AnimalFindFoodGoal(this, 1.1D, 16.0D));
+        }
         if (spec.diet().eatsFreshCarcass()) {
             goalSelector.addGoal(5, new AnimalCarcassEatGoal(this, 1.2D, 24.0D));
         }
@@ -598,12 +643,24 @@ public abstract class AnimalBase extends Animal {
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
+        if (getSpec().birthType() == BirthType.EGG) {
+            if (otherParent instanceof AnimalBase mate) onEggBirth(level, mate);
+            return null;                                      // sem filhote vivo: o ovo e Etapa 7
+        }
         AnimalBase child = createChild(level, otherParent);
         if (child != null && otherParent instanceof AnimalBase other) {
             child.inheritFrom(this, other);
         }
         return child;
     }
+
+    /**
+     * Gancho de {@link BirthType#EGG}: chamado no lugar do nascimento do filhote (no animal que executa o BreedGoal;
+     * decida voce quem poe, ex.: a femea). Vazio ate a Etapa 7 (entidade de ovo).
+     */
+    protected void onEggBirth(ServerLevel level, AnimalBase mate) {}
+
+    public BirthType getBirthType() { return getSpec().birthType(); }
 
     /** Cria o filhote. Padrao: mesmo EntityType do pai. */
     @Nullable
@@ -627,6 +684,7 @@ public abstract class AnimalBase extends Animal {
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty,
                                         MobSpawnType spawnType, @Nullable SpawnGroupData groupData) {
         groupData = super.finalizeSpawn(level, difficulty, spawnType, groupData);
+        setPersistenceRequired();
         if (!traitsRolled) {
             rollInitialTraits(level, spawnType);
         }
@@ -694,6 +752,24 @@ public abstract class AnimalBase extends Animal {
 
     private int homeRadius() {
         return (int) AnimalAttributeHelper.value(this, AnimalLibAttributes.WANDER_RADIUS, 16.0D);
+    }
+
+    // ================================================================== comida do chao / persistencia
+
+    /** Fome recuperada ao comer 1 unidade deste item do chao (padrao: spec.foodNutrition(), 20). */
+    public float getFoodNutrition(ItemStack food) {
+        return getSpec().foodNutrition();
+    }
+
+    /** Chamado apos comer comida do chao (AnimalFindFoodGoal). Padrao: soma a fome. Sobrescreva para somar sons/animacoes. */
+    public void onFoodEaten(ItemStack eaten, float nutrition) {
+        addHunger(nutrition);
+    }
+
+    /** Animais da lib sao sempre persistentes: nunca despawnam por distancia. */
+    @Override
+    public boolean removeWhenFarAway(double distanceToClosestPlayer) {
+        return false;
     }
 
     // ================================================================== tick
@@ -995,6 +1071,7 @@ public abstract class AnimalBase extends Animal {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        setPersistenceRequired();                         // mundos antigos (PersistenceRequired=false) tambem
         setSex(AnimalSex.byId(tag.getByte("AnimalSex")));
         setVariant(tag.getInt("AnimalVariant"));
         traitsRolled = tag.getBoolean("AnimalTraitsRolled");
