@@ -17,6 +17,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
@@ -417,7 +418,8 @@ public abstract class AnimalBase extends Animal {
         AnimalSpec spec = getSpec();
         if (++hungerTimer < spec.hungerInterval()) return;
         hungerTimer = 0;
-        removeHunger(spec.hungerPerInterval() * hungerDecayMultiplier());
+        float sleeping = isAnimalAsleep() ? spec.sleepHungerMultiplier() : 1.0F;   // dormindo: fome mais lenta (padrao x0.5)
+        removeHunger(spec.hungerPerInterval() * hungerDecayMultiplier() * sleeping);
         if (starvationEnabled() && getHunger() <= 0F) {
             hurt(damageSources().starve(), spec.starvationDamage() * starvationDamageMultiplier());
         }
@@ -767,6 +769,12 @@ public abstract class AnimalBase extends Animal {
     /** Chamado apos comer comida do chao (AnimalFindFoodGoal). Padrao: soma a fome. Sobrescreva para somar sons/animacoes. */
     public void onFoodEaten(ItemStack eaten, float nutrition) {
         addHunger(nutrition);
+        heal(getFoodHeal(eaten));
+    }
+
+    /** Vida recuperada ao comer este item (padrao: spec.foodHeal(), 1). */
+    public float getFoodHeal(ItemStack food) {
+        return getSpec().foodHeal();
     }
 
     /** Animais da lib sao sempre persistentes: nunca despawnam por distancia. */
@@ -952,7 +960,7 @@ public abstract class AnimalBase extends Animal {
     /** Pode {@code eater} comer esta carcaca? Padrao: dieta compativel com o estagio e outra especie. */
     public boolean canBeEatenBy(AnimalBase eater) {
         if (!isCarcass() || carcassMeat <= 0F || eater == this || eater.isCarcass()) return false;
-        if (eater.getType() == getType()) return false;
+        if (eater.getType() == getType() && !eater.getSpec().cannibal()) return false;   // canibalismo: opcional por especie
         return switch (getCarcassStage()) {
             case FRESH -> eater.getSpec().diet().eatsFreshCarcass();
             case DECAYING -> eater.getSpec().diet().eatsRottenCarcass();
@@ -976,6 +984,8 @@ public abstract class AnimalBase extends Animal {
     /** Chamado no COMEDOR apos cada mordida. Padrao: vira fome. */
     public void onCarcassEaten(float amount) {
         addHunger(amount);
+        float bite = getSpec().carcassBite();                       // mordida cheia = foodHeal; menor = proporcional
+        if (bite > 0F) heal(getSpec().foodHeal() * Math.min(1.0F, amount / bite));
     }
 
     /** Remains da especie ({@code <nome>_remains}) soltos junto com os ossos; vazio se a especie nao tem. */
@@ -1040,7 +1050,29 @@ public abstract class AnimalBase extends Animal {
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (isCarcass()) return InteractionResult.PASS;
-        return super.mobInteract(player, hand);
+
+        ItemStack stack = player.getItemInHand(hand);
+        if (canPlayerFeed(stack)) {
+            if (!level().isClientSide) feedFromPlayer(player, stack);
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
+        return super.mobInteract(player, hand);                 // cheio: o vanilla usa a comida para cruzar
+    }
+
+    /**
+     * Alimentacao manual: comida aceita + fome ligada + estomago NAO cheio. Com o estomago cheio a interacao cai
+     * no vanilla (entrar no cio / acelerar filhote).
+     */
+    public boolean canPlayerFeed(ItemStack stack) {
+        return getSpec().playerFeeding() && getMaxHunger() > 0F && getHunger() < getMaxHunger() && isFood(stack);
+    }
+
+    /** Consome 1 item (exceto no criativo) e aplica o mesmo valor do goal: fome ({@code getFoodNutrition}) + vida. */
+    protected void feedFromPlayer(Player player, ItemStack stack) {
+        ItemStack eaten = stack.copyWithCount(1);
+        if (!player.getAbilities().instabuild) stack.shrink(1);
+        playSound(SoundEvents.GENERIC_EAT, 1.0F, 1.0F);
+        onFoodEaten(eaten, getFoodNutrition(eaten));
     }
 
     // ================================================================== NBT

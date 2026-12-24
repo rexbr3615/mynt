@@ -62,6 +62,10 @@ public final class AnimalSpec {
     private final BirthType birthType;
     private final RotationSpec rotation;
     private final float foodNutrition;
+    private final float foodHeal;
+    private final boolean cannibal;
+    private final boolean playerFeeding;
+    private final float sleepHungerMultiplier;
     @Nullable
     private final GrowthSpec growth;
     private final float finalSize;
@@ -98,6 +102,10 @@ public final class AnimalSpec {
         this.birthType = b.birthType;
         this.rotation = b.rotation;
         this.foodNutrition = b.foodNutrition;
+        this.foodHeal = b.foodHeal;
+        this.cannibal = b.cannibal;
+        this.playerFeeding = b.playerFeeding;
+        this.sleepHungerMultiplier = b.sleepHungerMultiplier;
         this.growth = b.growth;
         this.finalSize = b.finalSize;
         this.ageStages = b.ageStages;
@@ -144,6 +152,14 @@ public final class AnimalSpec {
     public RotationSpec rotation()                  { return rotation; }
     /** Fome recuperada por unidade de comida comida do chao (padrao 20, como no Prelude). */
     public float foodNutrition()                    { return foodNutrition; }
+    /** Vida (HP; 2 = 1 coracao) recuperada a cada alimentacao (padrao 1). */
+    public float foodHeal()                         { return foodHeal; }
+    /** Pode comer carcacas da PROPRIA especie. */
+    public boolean cannibal()                       { return cannibal; }
+    /** Jogador pode alimentar clicando com comida (se a fome nao esta cheia). */
+    public boolean playerFeeding()                  { return playerFeeding; }
+    /** Multiplicador do ritmo de fome dormindo (padrao 0.5 = 50% mais lenta). */
+    public float sleepHungerMultiplier()            { return sleepHungerMultiplier; }
     /** null = sem crescimento por tamanho (usa a idade vanilla). */
     @Nullable
     public GrowthSpec growth()                      { return growth; }
@@ -185,6 +201,10 @@ public final class AnimalSpec {
         private BirthType birthType = BirthType.LIVE_BIRTH;
         private RotationSpec rotation = RotationSpec.disabled();
         private float foodNutrition = 20F;
+        private float foodHeal = 1.0F;
+        private boolean cannibal = false;
+        private boolean playerFeeding = true;
+        private float sleepHungerMultiplier = 0.5F;
         private GrowthSpec growth = null;
         private float finalSize = 1.0F;
         private AgeStageSpec ageStages = AgeStageSpec.defaults();
@@ -193,7 +213,7 @@ public final class AnimalSpec {
         public Builder mobility(Mobility m)  { this.mobility = m; return this; }
         public Builder activity(Activity a)  { this.activity = a; return this; }
 
-        /** Dieta; tambem define a comida aceita (tags mynt:foods/*), a menos que {@code food(...)} seja usado. */
+        /** Dieta; tambem define a comida aceita (tags animallib:foods/*), a menos que {@code food(...)} seja usado. */
         public Builder diet(AnimalDiet d)    { this.diet = d; return this; }
 
         public Builder food(Predicate<ItemStack> p) { this.food = p; return this; }
@@ -263,6 +283,18 @@ public final class AnimalSpec {
 
         /** Fome recuperada por item de comida do chao. */
         public Builder foodNutrition(float v)        { this.foodNutrition = v; return this; }
+
+        /** Vida recuperada ao alimentar (comida do chao, jogador ou carcaca). Padrao 1 HP. */
+        public Builder foodHeal(float hp)            { this.foodHeal = hp; return this; }
+
+        /** Permite comer carcacas da mesma especie (ainda exige uma dieta que coma carne/detrito). */
+        public Builder cannibal(boolean v)           { this.cannibal = v; return this; }
+
+        /** Liga/desliga a alimentacao manual pelo jogador (padrao ligada). */
+        public Builder playerFeeding(boolean v)      { this.playerFeeding = v; return this; }
+
+        /** Ritmo da fome dormindo (padrao 0.5 = metade da velocidade). 1.0 = igual a acordado. */
+        public Builder sleepHungerMultiplier(float v) { this.sleepHungerMultiplier = v; return this; }
 
         /**
          * Tamanho final (escala do modelo no render; padrao 1.0). Ex.: {@code .finalSize(1.3F)}.

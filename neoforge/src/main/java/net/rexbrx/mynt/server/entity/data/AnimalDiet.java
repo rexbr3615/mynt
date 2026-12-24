@@ -17,8 +17,10 @@ public enum AnimalDiet {
     HERBIVORE(PLANT),
     OMNIVORE(MEAT, FISH, PLANT),
     INSECTIVORE(INSECT),
-    DETRITIVORE(DETRITUS),
-    CRUSTACTIVORE(CRUSTACEAN),
+    /** Detritos + comida de carnivoro (carne): detritivoros aproveitam o que sobra dos carnivoros. */
+    DETRITIVORE(DETRITUS, MEAT),
+    /** Crustaceos + detritos. */
+    CRUSTACTIVORE(CRUSTACEAN, DETRITUS),
     PLANKTIVORE(PLANKTON),
     NECTARIVORE(NECTAR);
 
