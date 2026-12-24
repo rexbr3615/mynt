@@ -67,6 +67,7 @@ import net.rexbrx.mynt.server.entity.control.AnimalBodyRotationControl;
 import net.rexbrx.mynt.server.entity.control.AnimalLookControl;
 import net.rexbrx.mynt.server.entity.control.AnimalMoveControl;
 import net.rexbrx.mynt.server.entity.data.*;
+import net.rexbrx.mynt.server.entity.multipart.MultiPartSupport;
 import net.rexbrx.mynt.server.entity.pathing.*;
 import net.rexbrx.mynt.resources.MyntIdentifier;
 import net.rexbrx.mynt.server.entity.registry.AnimalEntry;
@@ -295,14 +296,16 @@ public abstract class AnimalBase extends Animal {
     }
 
     /**
-     * Hook: as dimensoes mudaram (tamanho ou carcaca) - roda nos DOIS lados. Use para atualizar
-     * multi-hitboxes. ATENCAO: pode rodar durante o super(); proteja campos da subclasse contra null:
+     * Hook: as dimensoes mudaram (tamanho ou carcaca) - roda nos DOIS lados. O padrao ja recalcula as partes do
+     * More Hitboxes (API original); sobrescreva (chamando super) para outra API/fork. ATENCAO: pode rodar durante o super(); proteja campos da subclasse contra null:
      * <pre>{@code
      * if (hitboxData != null)
      *     for (MultiPart<?> part : getEntityHitboxData().getCustomParts()) part.getEntity().refreshDimensions();
      * }</pre>
      */
-    protected void onDimensionsChanged() {}
+    protected void onDimensionsChanged() {
+        MultiPartSupport.refreshParts(this);   // More Hitboxes (se a entidade for multipart): atualiza todas as partes
+    }
 
     public AgeStage getAgeStage() { return AgeStage.byId(entityData.get(DATA_AGE_STAGE)); }
 

@@ -1,17 +1,17 @@
 [Architectury Transformer DEBUG] 
 [Architectury Transformer DEBUG] ============================
-[Architectury Transformer DEBUG] Transforming from C:\Users\guilherme\IdeaProjects\mynt\common\build\devlibs\mynt-common-4.3.8-dev.jar to C:\Users\guilherme\IdeaProjects\mynt\common\build\libs\mynt-common-4.3.8-transformProductionNeoForge.jar
+[Architectury Transformer DEBUG] Transforming from C:\Users\guilherme\IdeaProjects\mynt\common\build\devlibs\mynt-common-4.3.8.1-dev.jar to C:\Users\guilherme\IdeaProjects\mynt\common\build\libs\mynt-common-4.3.8.1-transformProductionNeoForge.jar
 [Architectury Transformer DEBUG] ============================
 [Architectury Transformer DEBUG] 
-[Architectury Transformer DEBUG] Transforming 5 transformer(s) from C:\Users\guilherme\IdeaProjects\mynt\common\build\devlibs\mynt-common-4.3.8-dev.jar to C:\Users\guilherme\IdeaProjects\mynt\common\build\libs\mynt-common-4.3.8-transformProductionNeoForge.jar: 
-[Architectury Transformer DEBUG]  - dev.architectury.transformer.transformers.TransformExpectPlatform@656d4764
-[Architectury Transformer DEBUG]  - dev.architectury.transformer.transformers.RemapInjectables@3b3e7a39
-[Architectury Transformer DEBUG]  - dev.architectury.transformer.transformers.TransformPlatformOnly@22aab14c
-[Architectury Transformer DEBUG]  - dev.architectury.transformer.transformers.TransformNeoForgeAnnotations@38ebcce2
-[Architectury Transformer DEBUG]  - dev.architectury.transformer.transformers.TransformNeoForgeEnvironment@3732fafc
-[Architectury Transformer DEBUG] Transforming from C:\Users\guilherme\IdeaProjects\mynt\common\build\devlibs\mynt-common-4.3.8-dev.jar to C:\Users\guilherme\IdeaProjects\mynt\common\build\libs\mynt-common-4.3.8-transformProductionNeoForge.jar with 5 transformer(s) on dev.architectury.transformer.handler.SimpleTransformerHandler
+[Architectury Transformer DEBUG] Transforming 5 transformer(s) from C:\Users\guilherme\IdeaProjects\mynt\common\build\devlibs\mynt-common-4.3.8.1-dev.jar to C:\Users\guilherme\IdeaProjects\mynt\common\build\libs\mynt-common-4.3.8.1-transformProductionNeoForge.jar: 
+[Architectury Transformer DEBUG]  - dev.architectury.transformer.transformers.TransformExpectPlatform@66f8a9c3
+[Architectury Transformer DEBUG]  - dev.architectury.transformer.transformers.RemapInjectables@2b2c93dd
+[Architectury Transformer DEBUG]  - dev.architectury.transformer.transformers.TransformPlatformOnly@4107e67a
+[Architectury Transformer DEBUG]  - dev.architectury.transformer.transformers.TransformNeoForgeAnnotations@5e77916d
+[Architectury Transformer DEBUG]  - dev.architectury.transformer.transformers.TransformNeoForgeEnvironment@7de28dd1
+[Architectury Transformer DEBUG] Transforming from C:\Users\guilherme\IdeaProjects\mynt\common\build\devlibs\mynt-common-4.3.8.1-dev.jar to C:\Users\guilherme\IdeaProjects\mynt\common\build\libs\mynt-common-4.3.8.1-transformProductionNeoForge.jar with 5 transformer(s) on dev.architectury.transformer.handler.SimpleTransformerHandler
 [Architectury Transformer DEBUG] Remapping with 1 mapping provider(s):
-[Architectury Transformer DEBUG]  - dev.architectury.transformer.transformers.TransformNeoForgeEnvironment$$Lambda/0x000001e5b10f7cb0@3378b875
+[Architectury Transformer DEBUG]  - dev.architectury.transformer.transformers.TransformNeoForgeEnvironment$$Lambda/0x0000024b2d0b2190@3d7120f8
 [Architectury Transformer DEBUG] Provided 62 classpath jar(s):
 [Architectury Transformer DEBUG]  - C:\Users\guilherme\.gradle\caches\modules-2\files-2.1\dev.architectury\architectury-injectables\1.0.10\62db2a366d662606d1b23ad02ccc3212ed37ec3\architectury-injectables-1.0.10.jar
 [Architectury Transformer DEBUG]  - C:\Users\guilherme\.gradle\caches\modules-2\files-2.1\net.fabricmc\fabric-loader\0.20.1\7c7f9831e9f27b303d5d08decb5f4258a9f03296\fabric-loader-0.20.1.jar
@@ -75,7 +75,7 @@
 [Architectury Transformer DEBUG]  - C:\Users\guilherme\IdeaProjects\mynt\.gradle\loom-cache\minecraftMaven\net\minecraft\minecraft-merged-9c3cdc6fba\1.21.1-loom.mappings.1_21_1.layered+hash.40359-v2\minecraft-merged-9c3cdc6fba-1.21.1-loom.mappings.1_21_1.layered+hash.40359-v2.jar
 [Architectury Transformer DEBUG]  - C:\Users\guilherme\.gradle\caches\modules-2\files-2.1\io.netty\netty-transport-native-epoll\4.1.97.Final\54188f271e388e7f313aea995e82f58ce2cdb809\netty-transport-native-epoll-4.1.97.Final-linux-x86_64.jar
 [Architectury Transformer DEBUG]  - C:\Users\guilherme\.gradle\caches\modules-2\files-2.1\io.netty\netty-transport-native-epoll\4.1.97.Final\5514744c588190ffda076b35a9b8c9f24946a960\netty-transport-native-epoll-4.1.97.Final-linux-aarch_64.jar
-[Architectury Transformer] Read classpath in 15.06 s
+[Architectury Transformer] Read classpath in 22.83 s
 [Architectury Transformer DEBUG] Remapping Classes:
 [Architectury Transformer DEBUG] net/fabricmc/api/EnvType -> net/neoforged/api/distmarker/Dist
 [Architectury Transformer DEBUG] net/fabricmc/api/Environment -> net/neoforged/api/distmarker/OnlyIn
@@ -119,14 +119,14 @@
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/morehitboxes/internal/AnchorDataInternal with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/morehitboxes/internal/ProjectileUtilOverride with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/morehitboxes/internal/EntityHitboxDataInternal with maxs=true frames=true
-[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/morehitboxes/api/MultiPart with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/morehitboxes/api/AnchorData with maxs=true frames=true
+[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/morehitboxes/api/MultiPart with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/morehitboxes/api/HitboxRoles with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/morehitboxes/api/EntityHitboxDataFactory with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/morehitboxes/api/MultiPart$Factory with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/morehitboxes/api/GeckoLibMultiPartEntity with maxs=true frames=true
-[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/morehitboxes/api/MultiPartEntity with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/morehitboxes/api/AttackBoxData with maxs=true frames=true
+[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/morehitboxes/api/MultiPartEntity with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/morehitboxes/api/HitboxData with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/morehitboxes/api/AnimationOverride with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/morehitboxes/api/EntityHitboxData with maxs=true frames=true
@@ -142,8 +142,8 @@
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/mixins/EntityRenderDispatcherMixin with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/mixins/ModelManagerMixin with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/mixins/ClientEntityMixin with maxs=true frames=true
-[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/mixins/MobMixin with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/mixins/ProjectileUtilMixin with maxs=true frames=true
+[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/mixins/MobMixin with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/mixins/ModelBakeryMixin with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/mixins/EntityHitResultMixin with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/mixins/common/LivingEntityMixin with maxs=true frames=true
@@ -168,8 +168,8 @@
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/util/CompoundException with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/util/Color with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/util/ClientUtil with maxs=true frames=true
-[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/util/JsonUtil with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/util/InternalUtil with maxs=true frames=true
+[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/util/JsonUtil with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/util/helper/LevelRendererGeckoLibAccess with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/service/GeckoLibEvents with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/service/GeckoLibPlatform with maxs=true frames=true
@@ -179,15 +179,15 @@
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/resource/GeoGlowingTextureMeta$Pixel with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/resource/GeoGlowingTextureMeta with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/renderer/GeoBlockRenderer$1 with maxs=true frames=true
-[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/renderer/GeoEntityRenderer with maxs=true frames=true
-[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/renderer/GeoEntityRenderer$1 with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/renderer/GeoArmorRenderer with maxs=true frames=true
+[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/renderer/GeoEntityRenderer$1 with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/renderer/GeoRenderer with maxs=true frames=true
+[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/renderer/GeoEntityRenderer with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/renderer/GeoItemRenderer with maxs=true frames=true
-[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/renderer/GeoReplacedEntityRenderer$1 with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/renderer/GeoReplacedEntityRenderer with maxs=true frames=true
-[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/renderer/GeoArmorRenderer$2 with maxs=true frames=true
+[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/renderer/GeoReplacedEntityRenderer$1 with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/renderer/GeoArmorRenderer$1 with maxs=true frames=true
+[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/renderer/GeoArmorRenderer$2 with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/renderer/GeoBlockRenderer with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/renderer/GeoObjectRenderer with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/renderer/specialty/DyeableGeoArmorRenderer with maxs=true frames=true
@@ -201,8 +201,8 @@
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/renderer/layer/GeoRenderLayersContainer with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/renderer/layer/AutoGlowingGeoLayer with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/renderer/layer/ItemArmorGeoLayer with maxs=true frames=true
-[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/renderer/layer/vanilla/GeoItemVanillaRenderLayer with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/renderer/layer/vanilla/GeoEntityVanillaRenderLayer with maxs=true frames=true
+[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/renderer/layer/vanilla/GeoItemVanillaRenderLayer with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/renderer/layer/vanilla/GeoObjectVanillaRenderLayer with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/renderer/layer/vanilla/AttachedAnimatableRenderLayer with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/renderer/layer/vanilla/GeoBlockVanillaRenderLayer with maxs=true frames=true
@@ -220,9 +220,9 @@
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/network/packet/StatelessEntityStopAnimPacket with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/network/packet/BlockEntityAnimTriggerPacket with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/network/packet/StatelessBlockEntityPlayAnimPacket with maxs=true frames=true
+[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/network/packet/StatelessSingletonStopAnimPacket with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/network/packet/StatelessSingletonPlayAnimPacket with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/network/packet/StatelessBlockEntityStopAnimPacket with maxs=true frames=true
-[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/network/packet/StatelessSingletonStopAnimPacket with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/model/DefaultedBlockGeoModel with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/model/DefaultedGeoModel with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/model/DefaultedEntityGeoModel with maxs=true frames=true
@@ -246,8 +246,8 @@
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/loading/math/MathValue with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/loading/math/value/Ternary with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/loading/math/value/Calculation with maxs=true frames=true
-[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/loading/math/value/CompoundValue with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/loading/math/value/Variable with maxs=true frames=true
+[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/loading/math/value/CompoundValue with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/loading/math/value/Group with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/loading/math/value/Negative with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/loading/math/value/VariableAssignment with maxs=true frames=true
@@ -264,8 +264,8 @@
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/loading/math/function/round/MinAngleFunction with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/loading/math/function/round/RoundFunction with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/loading/math/function/random/RandomFunction with maxs=true frames=true
-[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/loading/math/function/random/DieRollIntegerFunction with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/loading/math/function/random/DieRollFunction with maxs=true frames=true
+[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/loading/math/function/random/DieRollIntegerFunction with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/loading/math/function/random/RandomIntegerFunction with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/loading/math/function/misc/ToRadFunction with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/loading/math/function/misc/ToDegFunction with maxs=true frames=true
@@ -289,32 +289,32 @@
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/loading/json/typeadapter/BakedAnimationsAdapter with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/loading/json/typeadapter/KeyFramesAdapter with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/loading/json/raw/PolysUnion with maxs=true frames=true
-[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/loading/json/raw/FaceUV with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/loading/json/raw/UVFaces with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/loading/json/raw/PolysUnion$Type with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/loading/json/raw/MinecraftGeometry with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/loading/json/raw/UVUnion with maxs=true frames=true
+[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/loading/json/raw/FaceUV with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/loading/json/raw/Cube with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/loading/json/raw/TextureMesh with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/loading/json/raw/PolyMesh with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/loading/json/raw/UVFaces$1 with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/loading/json/raw/LocatorValue with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/loading/json/raw/Model with maxs=true frames=true
-[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/loading/json/raw/ModelProperties with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/loading/json/raw/LocatorClass with maxs=true frames=true
+[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/loading/json/raw/ModelProperties with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/loading/json/raw/Bone with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/loading/json/raw/FaceUV$Rotation with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/constant/DefaultAnimations with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/constant/DataTickets with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/constant/dataticket/DataTicket with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/constant/dataticket/SerializableDataTicket$6$1 with maxs=true frames=true
-[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/constant/dataticket/SerializableDataTicket$1 with maxs=true frames=true
+[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/constant/dataticket/SerializableDataTicket with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/constant/dataticket/SerializableDataTicket$2 with maxs=true frames=true
+[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/constant/dataticket/SerializableDataTicket$1 with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/constant/dataticket/SerializableDataTicket$4 with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/constant/dataticket/SerializableDataTicket$3 with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/constant/dataticket/SerializableDataTicket$6 with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/constant/dataticket/SerializableDataTicket$5 with maxs=true frames=true
-[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/constant/dataticket/SerializableDataTicket with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/cache/GeckoLibCache with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/cache/AnimatableIdCache with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/cache/texture/AutoGlowingTexture with maxs=true frames=true
@@ -328,32 +328,32 @@
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/cache/object/GeoCube with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/cache/object/GeoVertex with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/cache/object/BakedGeoModel with maxs=true frames=true
-[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/animation/Animation with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/animation/Animation$LoopType with maxs=true frames=true
+[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/animation/Animation with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/animation/AnimationProcessor$QueuedAnimation with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/animation/EasingType with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/animation/Animation$Keyframes with maxs=true frames=true
-[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/animation/EasingType$CatmullRomEasing with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/animation/AnimationController$State with maxs=true frames=true
-[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/animation/ContextAwareAnimatableManager with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/animation/AnimationController$ParticleKeyframeHandler with maxs=true frames=true
+[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/animation/ContextAwareAnimatableManager with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/animation/AnimationController$CustomKeyframeHandler with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/animation/AnimationController$SoundKeyframeHandler with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/animation/AnimatableManager with maxs=true frames=true
-[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/animation/AnimationProcessor with maxs=true frames=true
-[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/animation/AnimationController with maxs=true frames=true
-[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/animation/AnimationController$AnimationStateHandler with maxs=true frames=true
+[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/animation/EasingType$CatmullRomEasing with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/animation/AnimationState with maxs=true frames=true
+[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/animation/AnimationProcessor with maxs=true frames=true
+[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/animation/AnimationController$AnimationStateHandler with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/animation/PlayState with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/animation/AnimatableManager$ControllerRegistrar with maxs=true frames=true
-[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/animation/RawAnimation with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/animation/RawAnimation$Stage with maxs=true frames=true
+[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/animation/AnimationController with maxs=true frames=true
+[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/animation/RawAnimation with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/animation/state/BoneSnapshot with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/animation/keyframe/Keyframe with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/animation/keyframe/KeyframeStack with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/animation/keyframe/BoneAnimationQueue with maxs=true frames=true
-[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/animation/keyframe/AnimationPointQueue with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/animation/keyframe/AnimationPoint with maxs=true frames=true
+[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/animation/keyframe/AnimationPointQueue with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/animation/keyframe/BoneAnimation with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/animation/keyframe/KeyframeLocation with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/animation/keyframe/event/CustomInstructionKeyframeEvent with maxs=true frames=true
@@ -375,8 +375,8 @@
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/animatable/GeoItem with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/animatable/stateless/StatelessAnimatable with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/animatable/stateless/StatelessAnimationController with maxs=true frames=true
-[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/animatable/stateless/StatelessGeoEntity with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/animatable/stateless/StatelessGeoSingletonAnimatable with maxs=true frames=true
+[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/animatable/stateless/StatelessGeoEntity with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/animatable/stateless/StatelessGeoObject with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/animatable/stateless/StatelessGeoBlockEntity with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/geckolib/animatable/stateless/StatelessGeoReplacedEntity with maxs=true frames=true
@@ -392,8 +392,8 @@
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/fsm/AnimHost with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/fsm/AnimState with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/client/MyntAnimUtils with maxs=true frames=true
-[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/client/model/OrbitShipLayer with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/client/model/OrbitShipModel with maxs=true frames=true
+[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/client/model/OrbitShipLayer with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/client/contribuitors/OrbitShip with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/client/contribuitors/MyntList with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/client/clock/MyntCalculator with maxs=true frames=true
@@ -405,9 +405,9 @@
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/athena/impl/client/models/GiantBlockModel with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/athena/impl/client/models/PillarBlockModel$Factory with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/athena/impl/client/models/ConnectedBlockModel with maxs=true frames=true
-[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/athena/impl/client/models/PillarBlockModel with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/athena/impl/client/models/PaneConnectedBlockModel with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/athena/impl/client/models/ModernPillarBlockModel$Factory with maxs=true frames=true
+[Architectury Transformer DEBUG] Writing net/rexbrx/mynt/athena/impl/client/models/PillarBlockModel with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/athena/impl/client/models/LimitedPillarBlockModel$Factory with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/athena/impl/client/models/ConnectedCarpetBlockModel$Factory with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/athena/impl/client/models/PaneConnectedBlockModel$Factory with maxs=true frames=true
@@ -440,6 +440,6 @@
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/athena/api/client/models/TintProvider$Index with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/athena/api/client/models/FactoryManager with maxs=true frames=true
 [Architectury Transformer DEBUG] Writing net/rexbrx/mynt/athena/api/client/models/TintProvider with maxs=true frames=true
-[Architectury Transformer DEBUG] Closed File Systems for C:\Users\guilherme\IdeaProjects\mynt\common\build\libs\mynt-common-4.3.8-transformProductionNeoForge.jar
-[Architectury Transformer] Transformed jar with 5 transformer(s) in 30.28 s
-[Architectury Transformer DEBUG] Closed File Systems for C:\Users\guilherme\IdeaProjects\mynt\common\build\libs\mynt-common-4.3.8.jar
+[Architectury Transformer DEBUG] Closed File Systems for C:\Users\guilherme\IdeaProjects\mynt\common\build\libs\mynt-common-4.3.8.1-transformProductionNeoForge.jar
+[Architectury Transformer] Transformed jar with 5 transformer(s) in 57.10 s
+[Architectury Transformer DEBUG] Closed File Systems for C:\Users\guilherme\IdeaProjects\mynt\common\build\libs\mynt-common-4.3.8.1.jar
