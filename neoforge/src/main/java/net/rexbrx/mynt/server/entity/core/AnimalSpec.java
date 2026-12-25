@@ -11,10 +11,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.pathfinder.PathType;
-import net.rexbrx.mynt.server.entity.data.AnimalDiet;
-import net.rexbrx.mynt.server.entity.data.AnimalDnaPurity;
-import net.rexbrx.mynt.server.entity.data.AnimalPersonality;
-import net.rexbrx.mynt.server.entity.data.BirthType;
+import net.rexbrx.mynt.server.entity.data.*;
 
 import javax.annotation.Nullable;
 
@@ -66,6 +63,11 @@ public final class AnimalSpec {
     private final boolean cannibal;
     private final boolean playerFeeding;
     private final float sleepHungerMultiplier;
+    private final Set<AnimalBehavior> behaviors;
+    private final float huntBelow;
+    private final float territoryRadius;
+    private final float weight;
+    private final WeightUnit weightUnit;
     @Nullable
     private final GrowthSpec growth;
     private final float finalSize;
@@ -106,6 +108,11 @@ public final class AnimalSpec {
         this.cannibal = b.cannibal;
         this.playerFeeding = b.playerFeeding;
         this.sleepHungerMultiplier = b.sleepHungerMultiplier;
+        this.behaviors = Set.copyOf(b.behaviors);
+        this.huntBelow = b.huntBelow;
+        this.territoryRadius = b.territoryRadius;
+        this.weight = b.weight;
+        this.weightUnit = b.weightUnit;
         this.growth = b.growth;
         this.finalSize = b.finalSize;
         this.ageStages = b.ageStages;
@@ -160,6 +167,17 @@ public final class AnimalSpec {
     public boolean playerFeeding()                  { return playerFeeding; }
     /** Multiplicador do ritmo de fome dormindo (padrao 0.5 = 50% mais lenta). */
     public float sleepHungerMultiplier()            { return sleepHungerMultiplier; }
+    public Set<AnimalBehavior> behaviors()          { return behaviors; }
+    public boolean has(AnimalBehavior behavior)     { return behaviors.contains(behavior); }
+    /** HUNTER/PROTECTIVE/TERRITORIAL: revida, ataca e nao foge. */
+    public boolean combatant()                      { return behaviors.stream().anyMatch(AnimalBehavior::isCombat); }
+    /** HUNTER: so caca com a fome abaixo desta fracao (0..1; sem fome ligada, caca sempre). */
+    public float huntBelow()                        { return huntBelow; }
+    /** TERRITORIAL: raio do territorio (blocos) em torno da casa. */
+    public float territoryRadius()                  { return territoryRadius; }
+    /** Peso adulto na unidade {@link #weightUnit()} (0 = nao definido). So exibicao. */
+    public float weight()                           { return weight; }
+    public WeightUnit weightUnit()                  { return weightUnit; }
     /** null = sem crescimento por tamanho (usa a idade vanilla). */
     @Nullable
     public GrowthSpec growth()                      { return growth; }
@@ -205,6 +223,11 @@ public final class AnimalSpec {
         private boolean cannibal = false;
         private boolean playerFeeding = true;
         private float sleepHungerMultiplier = 0.5F;
+        private final Set<AnimalBehavior> behaviors = EnumSet.noneOf(AnimalBehavior.class);
+        private float huntBelow = 0.5F;
+        private float territoryRadius = 12F;
+        private float weight = 0F;
+        private WeightUnit weightUnit = WeightUnit.KILOGRAMS;
         private GrowthSpec growth = null;
         private float finalSize = 1.0F;
         private AgeStageSpec ageStages = AgeStageSpec.defaults();
@@ -295,6 +318,26 @@ public final class AnimalSpec {
 
         /** Ritmo da fome dormindo (padrao 0.5 = metade da velocidade). 1.0 = igual a acordado. */
         public Builder sleepHungerMultiplier(float v) { this.sleepHungerMultiplier = v; return this; }
+
+        /** Comportamentos basicos (HUNTER, PROTECTIVE, TERRITORIAL, HERD_ALARM). */
+        public Builder behaviors(AnimalBehavior... values) {
+            this.behaviors.clear();
+            this.behaviors.addAll(Arrays.asList(values));
+            return this;
+        }
+        /** HUNTER: caca abaixo desta fracao de fome (padrao 0.5). */
+        public Builder huntBelow(float fraction)     { this.huntBelow = fraction; return this; }
+        /** TERRITORIAL: raio do territorio em blocos (padrao 12). */
+        public Builder territoryRadius(float blocks) { this.territoryRadius = blocks; return this; }
+
+        /** Peso ADULTO para exibicao: {@code .weight(450, WeightUnit.KILOGRAMS)} -> "450 kg". Nao muda nada no jogo. */
+        public Builder weight(float value, WeightUnit unit) {
+            this.weight = value;
+            this.weightUnit = unit;
+            return this;
+        }
+        /** Atalho em quilos. */
+        public Builder weight(float kilograms)       { return weight(kilograms, WeightUnit.KILOGRAMS); }
 
         /**
          * Tamanho final (escala do modelo no render; padrao 1.0). Ex.: {@code .finalSize(1.3F)}.

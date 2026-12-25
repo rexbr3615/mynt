@@ -51,7 +51,7 @@ public class AnimalFleeGoal extends Goal {
     @Override
     public boolean canUse() {
         if (mob.isVehicle() || mob.isCarcass()) return false;
-        if (mob.getPersonality() == AnimalPersonality.AGGRESSIVE) return false;
+        if (mob.getPersonality() == AnimalPersonality.AGGRESSIVE || mob.getSpec().combatant()) return false;
 
         boolean hurt = recentlyHurt();
         if (hurt) {

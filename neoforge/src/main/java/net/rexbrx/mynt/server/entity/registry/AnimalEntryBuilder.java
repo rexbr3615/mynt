@@ -45,6 +45,8 @@ public final class AnimalEntryBuilder<T extends AnimalBase> {
     private SpawnPlacementType placementType = SpawnPlacementTypes.ON_GROUND;
     private Heightmap.Types heightmap = Heightmap.Types.MOTION_BLOCKING_NO_LEAVES;
     private SpawnPlacements.SpawnPredicate<T> spawnRules = AnimalSpawnRules::onGround;
+    private boolean autoRenderer = true;
+    private float shadow = -1F;
 
     AnimalEntryBuilder(AnimalRegistrar registrar, String name, EntityType.EntityFactory<T> factory) {
         this.registrar = registrar;
@@ -80,6 +82,14 @@ public final class AnimalEntryBuilder<T extends AnimalBase> {
     /** Remains com cor propria do tint (RGB). Padrao: osso (0xE8E0C8). */
     public AnimalEntryBuilder<T> remains(int color) { this.hasRemains = true; this.remainsColor = color; return this; }
     public AnimalEntryBuilder<T> noRemains()        { this.hasRemains = false; return this; }
+
+    /**
+     * Nao registrar o renderer GeckoLib automatico (use se registrar o seu proprio renderer ou nao usar GeckoLib).
+     * Por padrao a lib registra um GeoAnimalRenderer usando o id de registro como chave de modelo/animacao/textura.
+     */
+    public AnimalEntryBuilder<T> noAutoRenderer()   { this.autoRenderer = false; return this; }
+    /** Raio base da sombra do ADULTO (padrao: largura da hitbox / 2). */
+    public AnimalEntryBuilder<T> shadow(float radius) { this.shadow = radius; return this; }
 
     public AnimalEntryBuilder<T> placement(SpawnPlacementType type, Heightmap.Types heightmap) {
         this.placementType = type;
@@ -129,7 +139,7 @@ public final class AnimalEntryBuilder<T extends AnimalBase> {
         }
 
         AnimalEntry<T> entry = new AnimalEntry<>(id, type, egg, dna, dnaTint, remains, remainsColor,
-                attributes, placementType, heightmap, spawnRules);
+                attributes, placementType, heightmap, spawnRules, autoRenderer, shadow >= 0F ? shadow : width * 0.5F);
         registrar.track(entry);
         return entry;
     }

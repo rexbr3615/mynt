@@ -26,31 +26,31 @@ import net.rexbrx.mynt.server.entity.item.AnimalSpawnEggItem;
 
 import javax.annotation.Nullable;
 
-/** Resultado do registro de um animal: tipo, ovo de spawn e ganchos de evento. */
+/** Resultado do registro de um animal: tipo, itens (ovo, DNA, remains) e ganchos de evento. */
 public final class AnimalEntry<T extends AnimalBase> implements Supplier<EntityType<T>> {
     private static final Map<ResourceLocation, AnimalEntry<?>> ALL = new ConcurrentHashMap<>();
 
     private final ResourceLocation id;
     private final DeferredHolder<EntityType<?>, EntityType<T>> type;
-    @javax.annotation.Nullable
-    private final DeferredItem<AnimalSpawnEggItem> spawnEgg;
-    @javax.annotation.Nullable
-    private final DeferredItem<AnimalDnaItem> dna;
-    @javax.annotation.Nullable
-    private final DeferredItem<AnimalRemainsItem> remains;
+    @Nullable private final DeferredItem<AnimalSpawnEggItem> spawnEgg;
+    @Nullable private final DeferredItem<AnimalDnaItem> dna;
+    @Nullable private final DeferredItem<AnimalRemainsItem> remains;
     private final int dnaColor;
     private final int remainsColor;
     private final Supplier<AttributeSupplier> attributes;
     private final SpawnPlacementType placementType;
     private final Heightmap.Types heightmap;
     private final SpawnPlacements.SpawnPredicate<T> spawnRules;
+    private final boolean autoRenderer;
+    private final float shadowRadius;
 
     AnimalEntry(ResourceLocation id, DeferredHolder<EntityType<?>, EntityType<T>> type,
-                @javax.annotation.Nullable DeferredItem<AnimalSpawnEggItem> spawnEgg,
-                @javax.annotation.Nullable DeferredItem<AnimalDnaItem> dna, int dnaColor,
-                @javax.annotation.Nullable DeferredItem<AnimalRemainsItem> remains, int remainsColor,
+                @Nullable DeferredItem<AnimalSpawnEggItem> spawnEgg,
+                @Nullable DeferredItem<AnimalDnaItem> dna, int dnaColor,
+                @Nullable DeferredItem<AnimalRemainsItem> remains, int remainsColor,
                 Supplier<AttributeSupplier> attributes, SpawnPlacementType placementType,
-                Heightmap.Types heightmap, SpawnPlacements.SpawnPredicate<T> spawnRules) {
+                Heightmap.Types heightmap, SpawnPlacements.SpawnPredicate<T> spawnRules,
+                boolean autoRenderer, float shadowRadius) {
         this.id = id;
         this.type = type;
         this.spawnEgg = spawnEgg;
@@ -62,6 +62,8 @@ public final class AnimalEntry<T extends AnimalBase> implements Supplier<EntityT
         this.placementType = placementType;
         this.heightmap = heightmap;
         this.spawnRules = spawnRules;
+        this.autoRenderer = autoRenderer;
+        this.shadowRadius = shadowRadius;
         ALL.put(id, this);
     }
 
@@ -70,7 +72,7 @@ public final class AnimalEntry<T extends AnimalBase> implements Supplier<EntityT
     /** Todos os animais registrados (de todos os mods que usam a lib). */
     public static Collection<AnimalEntry<?>> all() { return List.copyOf(ALL.values()); }
 
-    @javax.annotation.Nullable
+    @Nullable
     public static AnimalEntry<?> find(EntityType<?> type) {
         return ALL.get(BuiltInRegistries.ENTITY_TYPE.getKey(type));
     }
@@ -84,12 +86,14 @@ public final class AnimalEntry<T extends AnimalBase> implements Supplier<EntityT
 
     public DeferredHolder<EntityType<?>, EntityType<T>> holder() { return type; }
 
-    @javax.annotation.Nullable
-    public DeferredItem<AnimalSpawnEggItem> spawnEgg() { return spawnEgg; }
-    @javax.annotation.Nullable
-    public DeferredItem<AnimalDnaItem> dna() { return dna; }
-    @Nullable
-    public DeferredItem<AnimalRemainsItem> remains() { return remains; }
+    @Nullable public DeferredItem<AnimalSpawnEggItem> spawnEgg() { return spawnEgg; }
+    @Nullable public DeferredItem<AnimalDnaItem> dna() { return dna; }
+    @Nullable public DeferredItem<AnimalRemainsItem> remains() { return remains; }
+
+    /** A lib registra o renderer GeckoLib deste animal sozinha? (padrao sim) */
+    public boolean autoRenderer() { return autoRenderer; }
+    /** Raio base da sombra (adulto). */
+    public float shadowRadius() { return shadowRadius; }
 
     /** Cor (RGB) do tint do item de DNA. */
     public int dnaColor() { return dnaColor; }

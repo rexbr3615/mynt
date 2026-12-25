@@ -32,6 +32,7 @@ import net.rexbrx.mynt.server.entity.attribute.AnimalStat;
 import net.rexbrx.mynt.server.entity.core.*;
 import net.rexbrx.mynt.server.entity.data.AnimalCondition;
 import net.rexbrx.mynt.server.entity.data.FoodCategory;
+import net.rexbrx.mynt.server.entity.multipart.MultiPartSupport;
 import net.rexbrx.mynt.server.entity.registry.AnimalEntry;
 
 /**
@@ -69,7 +70,7 @@ public final class AnimalDataReader {
         ResourceLocation typeId = BuiltInRegistries.ENTITY_TYPE.getKey(a.getType());
         String libVersion = ModList.get().getModContainerById(MyntConstants.MODID)
                 .map(c -> c.getModInfo().getVersion().toString()).orElse("?");
-        String header = "mynt Analyzer v" + libVersion + " | " + typeId + " | uuid " + a.getUUID()
+        String header = "Mynt Analyzer v" + libVersion + " | " + typeId + " | uuid " + a.getUUID()
                 + " | " + LocalDateTime.now().format(ISO);
 
         List<Section> sections = new ArrayList<>();
@@ -84,6 +85,12 @@ public final class AnimalDataReader {
         sections.add(species(a.getSpec()));
         sections.add(textures(a));
         sections.add(registry(a));
+        List<String> parts = MultiPartSupport.describe(a);
+        if (!parts.isEmpty()) {
+            List<Line> pl = new ArrayList<>();
+            parts.forEach(t -> pl.add(new Line(t, null)));
+            sections.add(new Section("Multi-hitbox (More Hitboxes)", false, pl));
+        }
         sections.add(goals(a));
 
         // campos internos: AnimalBase primeiro (lib), depois as subclasses
@@ -93,7 +100,7 @@ public final class AnimalDataReader {
         }
         for (Class<?> c : chain) {
             boolean lib = c == AnimalBase.class;
-            sections.add(new Section("Campos internos - " + c.getSimpleName() + (lib ? " (mynt)" : " (subclasse)"),
+            sections.add(new Section("Campos internos - " + c.getSimpleName() + (lib ? " (Mynt)" : " (subclasse)"),
                     false, FieldDumper.dump(a, c)));
         }
         return new Report(typeId.getPath(), header, sections);
@@ -127,6 +134,7 @@ public final class AnimalDataReader {
         List<Line> l = new ArrayList<>();
         l.add(new Line("health", n(a.getHealth()) + " / " + n(a.getMaxHealth())));
         l.add(new Line("sex", a.getSex().name()));
+        if (a.hasWeight()) l.add(new Line("weight (atual / adulto)", a.getWeightText() + " / " + a.getSpec().weightUnit().format(a.getAdultWeight())));
         l.add(new Line("variant", a.getVariant() + (a.getVariantName().isEmpty() ? " (padrao)" : " (" + a.getVariantName() + ")")));
         l.add(new Line("age_stage", a.getAgeStage().name() + " (" + a.getAgeStage().displayName() + ")"));
         l.add(new Line("personality", a.getPersonality().name()));
@@ -279,9 +287,14 @@ public final class AnimalDataReader {
                                                             + " bones=" + c.bonesTicks() + " meat=" + n(c.meat()) + " hp=" + n(c.healthFraction() * 100.0) + "%"));
         l.add(new Line("carcass_bite", n(s.carcassBite())));
         l.add(new Line("birth_type", s.birthType().name()));
+        l.add(new Line("behaviors", s.behaviors().isEmpty() ? "(nenhum)" : s.behaviors().toString()
+                                                                           + "  huntBelow=" + n(s.huntBelow()) + " territoryRadius=" + n(s.territoryRadius())));
+        l.add(new Line("weight (adulto)", s.weight() > 0F ? s.weightUnit().format(s.weight()) : "(nao definido)"));
         l.add(new Line("rotation", "custom=" + s.rotation().custom() + " follow=" + n(s.rotation().followSpeed())
                 + " minMaxYaw=" + n(s.rotation().minMaxYaw()) + " sprintX=" + n(s.rotation().sprintMultiplier())));
-        l.add(new Line("food_nutrition", n(s.foodNutrition())));
+        l.add(new Line("food_nutrition / food_heal", n(s.foodNutrition()) + " / " + n(s.foodHeal())));
+        l.add(new Line("cannibal / player_feeding / sleep_hunger_x",
+                s.cannibal() + " / " + s.playerFeeding() + " / " + n(s.sleepHungerMultiplier())));
         l.add(new Line("gene_spread", s.geneSpread().isEmpty() ? "(nenhum)" : ""));
         s.geneSpread().forEach((attr, spread) -> l.add(new Line("  gene " + name(attr), "+-" + n(spread * 100.0) + " %")));
         l.add(new Line("mutation", n(s.mutation())));

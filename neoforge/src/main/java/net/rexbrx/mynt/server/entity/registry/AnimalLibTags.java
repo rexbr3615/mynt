@@ -10,5 +10,9 @@ public final class AnimalLibTags {
     public static final TagKey<EntityType<?>> PREDATORS =
             TagKey.create(Registries.ENTITY_TYPE, MyntIdentifier.fromMyntNamespaceAndPath("predators"));
 
+    /** Presas dos animais com o comportamento HUNTER. Edite via datapack. */
+    public static final TagKey<EntityType<?>> PREY =
+            TagKey.create(Registries.ENTITY_TYPE, MyntIdentifier.fromMyntNamespaceAndPath("prey"));
+
     private AnimalLibTags() {}
 }

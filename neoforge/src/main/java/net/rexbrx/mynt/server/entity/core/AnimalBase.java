@@ -34,12 +34,9 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.*;
-import net.minecraft.world.entity.ai.goal.BreedGoal;
-import net.minecraft.world.entity.ai.goal.FloatGoal;
-import net.minecraft.world.entity.ai.goal.FollowParentGoal;
-import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
-import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
-import net.minecraft.world.entity.ai.goal.TemptGoal;
+import net.minecraft.world.entity.ai.goal.*;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.navigation.AmphibiousPathNavigation;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
@@ -72,6 +69,7 @@ import net.rexbrx.mynt.server.entity.multipart.MultiPartSupport;
 import net.rexbrx.mynt.server.entity.pathing.*;
 import net.rexbrx.mynt.resources.MyntIdentifier;
 import net.rexbrx.mynt.server.entity.registry.AnimalEntry;
+import net.rexbrx.mynt.server.entity.registry.AnimalLibTags;
 
 /**
  * Base abstrata para animais.
@@ -619,6 +617,23 @@ public abstract class AnimalBase extends Animal {
         if (spec.herd()) {
             goalSelector.addGoal(6, new AnimalHerdGoal(this, 1.0D));
         }
+        // ---- comportamentos basicos (AnimalSpec.behaviors) ----
+        if (spec.combatant()) {
+            goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.3D, true));
+            targetSelector.addGoal(1, new HurtByTargetGoal(this));
+        }
+        if (spec.has(AnimalBehavior.PROTECTIVE)) {
+            targetSelector.addGoal(2, new AnimalDefendYoungGoal(this));
+        }
+        if (spec.has(AnimalBehavior.HUNTER)) {
+            targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 10, true, false, this::isPrey));
+        }
+        if (spec.has(AnimalBehavior.TERRITORIAL)) {
+            targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 10, true, false, this::isIntruder));
+        }
+        if (spec.has(AnimalBehavior.HERD_ALARM)) {
+            goalSelector.addGoal(1, new AnimalHerdAlarmGoal(this));
+        }
         goalSelector.addGoal(7, new AnimalWanderGoal(this, 1.0D));
         goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 6.0F));
         goalSelector.addGoal(9, new RandomLookAroundGoal(this));
@@ -757,6 +772,49 @@ public abstract class AnimalBase extends Animal {
 
     private int homeRadius() {
         return (int) AnimalAttributeHelper.value(this, AnimalLibAttributes.WANDER_RADIUS, 16.0D);
+    }
+
+    // ================================================================== comportamentos basicos
+
+    /** HUNTER: o alvo e presa? (tag animallib:prey, adulto, outra especie, e com fome suficiente). */
+    public boolean isPrey(LivingEntity target) {
+        if (isBaby() || isCarcass() || target == this || !target.isAlive()) return false;
+        if (target.getType() == getType() || !target.getType().is(AnimalLibTags.PREY)) return false;
+        return getMaxHunger() <= 0F || getHungerFraction() < getSpec().huntBelow();
+    }
+
+    /** TERRITORIAL: o alvo e um intruso? (jogador fora do criativo dentro do raio da casa). */
+    public boolean isIntruder(LivingEntity target) {
+        if (isBaby() || isCarcass() || !(target instanceof Player p) || p.isCreative() || p.isSpectator()) return false;
+        Vec3 center = hasRestriction() ? Vec3.atCenterOf(getRestrictCenter()) : position();
+        double r = getSpec().territoryRadius();
+        return p.distanceToSqr(center) <= r * r;
+    }
+
+    // ================================================================== peso (so exibicao)
+
+    public boolean hasWeight() { return getSpec().weight() > 0F; }
+
+    /** Peso ADULTO da spec, na unidade da spec. */
+    public double getAdultWeight() { return getSpec().weight(); }
+
+    /** Peso atual na unidade da spec: adulto x escala^3 (filhote mais leve; /attribute scale conta). Nao afeta o jogo. */
+    public double getWeight() {
+        double scale = getScale();
+        return getSpec().weight() * scale * scale * scale;
+    }
+
+    public double getWeight(WeightUnit unit) {
+        return getSpec().weightUnit().convert(getWeight(), unit);
+    }
+
+    /** "numero + tipo do peso", ex.: "450 kg" ou "992 lb"; vazio se a especie nao tem peso. */
+    public String getWeightText() {
+        return hasWeight() ? getSpec().weightUnit().format(getWeight()) : "";
+    }
+
+    public String getWeightText(WeightUnit unit) {
+        return hasWeight() ? unit.format(getWeight(unit)) : "";
     }
 
     // ================================================================== comida do chao / persistencia
