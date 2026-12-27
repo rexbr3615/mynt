@@ -1,11 +1,11 @@
 package net.rexbrx.mynt.morehitboxes.network;
 
+import net.rexbrx.mynt.morehitboxes.MoreHitboxesMod;
+import net.rexbrx.mynt.morehitboxes.internal.HitboxDataLoader;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.network.ConfigurationTask;
 import net.neoforged.neoforge.network.configuration.ICustomConfigurationTask;
-import net.rexbrx.mynt.morehitboxes.MoreHitboxesMod;
-import net.rexbrx.mynt.morehitboxes.internal.HitboxDataLoader;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 

@@ -4,12 +4,15 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="04f3cee3-cc32-4e9d-8bf4-661b2832c4fc" name="Changes" comment="moonlight2">
-      <change afterPath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/server/entity/data/AnimalBehavior.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/server/entity/data/WeightUnit.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/server/entity/geckolib/GeoAutoRenderers.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/server/entity/pathing/AnimalDefendYoungGoal.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/server/entity/pathing/AnimalHerdAlarmGoal.java" afterDir="false" />
+    <list default="true" id="04f3cee3-cc32-4e9d-8bf4-661b2832c4fc" name="Changes" comment="moonlight4">
+      <change afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/mixins/hitbox/AbstractArrowMixin.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/mixins/hitbox/EntityHitResultMixin.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/mixins/hitbox/LlamaSpitMixin.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/mixins/hitbox/ServerGamePacketListenerImplMixin.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/mixins/hitbox/ThrownTridentMixin.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/internal/GeckoLibBoneReader.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/server/entity/client/AnimalRegistrarClient.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/server/entity/registry/AnimalRendererFactory.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.gradle/8.14/checksums/checksums.lock" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/8.14/checksums/checksums.lock" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.gradle/8.14/checksums/md5-checksums.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/8.14/checksums/md5-checksums.bin" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.gradle/8.14/checksums/sha1-checksums.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/8.14/checksums/sha1-checksums.bin" afterDir="false" />
@@ -22,20 +25,69 @@
       <change beforePath="$PROJECT_DIR$/.gradle/buildOutputCleanup/outputFiles.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/buildOutputCleanup/outputFiles.bin" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.gradle/file-system.probe" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/file-system.probe" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/build/reports/problems/problems-report.html" beforeDir="false" afterPath="$PROJECT_DIR$/build/reports/problems/problems-report.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/common/.gradle/.architectury-transformer/debug.log" beforeDir="false" afterPath="$PROJECT_DIR$/common/.gradle/.architectury-transformer/debug.log" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/build.gradle" beforeDir="false" afterPath="$PROJECT_DIR$/common/build.gradle" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/build/resources/main/mynt.mixins.json" beforeDir="false" afterPath="$PROJECT_DIR$/common/build/resources/main/mynt.mixins.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/build/tmp/compileJava/previous-compilation-data.bin" beforeDir="false" afterPath="$PROJECT_DIR$/common/build/tmp/compileJava/previous-compilation-data.bin" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/mixins/ClientEntityMixin.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/mixins/hitbox/ClientEntityMixin.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/mixins/ClientMobMixin.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/mixins/hitbox/ClientMobMixin.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/mixins/EntityHitResultMixin.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/mixins/EntityMixin.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/mixins/hitbox/EntityMixin.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/mixins/EntityRenderDispatcherMixin.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/mixins/hitbox/EntityRenderDispatcherMixin.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/mixins/GeckoLibMobMixin.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/mixins/hitbox/GeckoLibMobMixin.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/mixins/GeoEntityRendererMixin.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/mixins/LevelMixin.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/mixins/hitbox/LevelMixin.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/mixins/MinecraftMixin.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/mixins/hitbox/MinecraftMixin.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/mixins/MobMixin.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/mixins/hitbox/MobMixin.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/mixins/PlayerMixin.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/mixins/hitbox/PlayerMixin.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/mixins/ProjectileUtilMixin.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/mixins/hitbox/ProjectileUtilMixin.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/mixins/TransientEntitySectionManagerMixin.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/mixins/hitbox/TransientEntitySectionManagerMixin.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/MoreHitboxesMod.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/MoreHitboxesMod.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/api/AnchorData.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/api/AnchorData.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/api/AnimationOverride.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/api/AnimationOverride.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/api/AttackBoxData.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/api/AttackBoxData.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/api/EntityHitboxData.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/api/EntityHitboxData.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/api/EntityHitboxDataFactory.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/api/EntityHitboxDataFactory.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/api/GeckoLibMultiPartEntity.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/api/GeckoLibMultiPartEntity.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/api/HitboxData.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/api/HitboxData.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/api/MultiPart.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/api/MultiPart.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/api/MultiPartEntity.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/api/MultiPartEntity.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/internal/AnchorDataInternal.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/internal/AnchorDataInternal.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/internal/AttackBoxDataInternal.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/internal/AttackBoxDataInternal.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/internal/EntityHitboxDataInternal.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/internal/EntityHitboxDataInternal.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/internal/HitboxDataLoader.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/internal/HitboxDataLoader.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/internal/MultiPartEntityHitResult.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/internal/MultiPartEntityHitResult.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/internal/MultiPartGeoEntityRenderer.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/internal/OrientedAABB.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/internal/OrientedAABB.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/internal/ProjectileUtilOverride.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/internal/ProjectileUtilOverride.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/network/SyncHitboxDataPayload.java" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/java/net/rexbrx/mynt/morehitboxes/network/SyncHitboxDataPayload.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/src/main/resources/mynt.mixins.json" beforeDir="false" afterPath="$PROJECT_DIR$/common/src/main/resources/mynt.mixins.json" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/gradle.properties" beforeDir="false" afterPath="$PROJECT_DIR$/gradle.properties" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/neoforge/.gradle/architectury/.properties" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/.gradle/architectury/.properties" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/neoforge/.gradle/architectury/.transforms" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/.gradle/architectury/.transforms" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/neoforge/build/classes/java/main/net/rexbrx/mynt/neoforge/MyntNeoForge.class" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/build/classes/java/main/net/rexbrx/mynt/neoforge/MyntNeoForge.class" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/neoforge/build/resources/main/META-INF/neoforge.mods.toml" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/build/resources/main/META-INF/neoforge.mods.toml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/neoforge/build/tmp/compileJava/previous-compilation-data.bin" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/build/tmp/compileJava/previous-compilation-data.bin" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/mixins/neoforge/AbstractClientPlayerMixin.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/mixins/neoforge/NeoForgeLevelMixin.java" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/mixins/hitbox/NeoForgeLevelMixin.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/mixins/neoforge/NeoForgeMobMixin.java" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/mixins/hitbox/NeoForgeMobMixin.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/morehitboxes/NeoForgeMoreHitboxesMod.java" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/morehitboxes/NeoForgeMoreHitboxesMod.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/morehitboxes/NeoForgeResourcePackRegistry.java" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/morehitboxes/NeoForgeResourcePackRegistry.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/morehitboxes/internal/GeckoLibEvents.java" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/morehitboxes/internal/GeckoLibEvents.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/morehitboxes/internal/NeoForgeMultiPart.java" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/morehitboxes/internal/NeoForgeMultiPart.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/morehitboxes/network/ClientPayloadHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/morehitboxes/network/ClientPayloadHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/morehitboxes/network/NetworkRegistry.java" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/morehitboxes/network/NetworkRegistry.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/morehitboxes/network/SyncHitboxDataTask.java" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/morehitboxes/network/SyncHitboxDataTask.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/morehitboxes/platform/NeoForgePlatformHelper.java" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/morehitboxes/platform/NeoForgePlatformHelper.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/neoforge/MyntNeoForge.java" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/neoforge/MyntNeoForge.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/server/entity/client/AnimalLibClient.java" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/server/entity/client/AnimalLibClient.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/server/entity/core/AnimalBase.java" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/server/entity/core/AnimalBase.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/server/entity/core/AnimalSpec.java" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/server/entity/core/AnimalSpec.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/server/entity/debug/AnimalDataReader.java" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/server/entity/debug/AnimalDataReader.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/server/entity/pathing/AnimalFleeGoal.java" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/server/entity/pathing/AnimalFleeGoal.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/server/entity/geckolib/GeoAutoRenderers.java" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/server/entity/geckolib/GeoAutoRenderers.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/server/entity/registry/AnimalEntry.java" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/server/entity/registry/AnimalEntry.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/server/entity/registry/AnimalEntryBuilder.java" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/server/entity/registry/AnimalEntryBuilder.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/server/entity/registry/AnimalLibTags.java" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/server/entity/registry/AnimalLibTags.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/server/entity/registry/AnimalRegistrar.java" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/src/main/java/net/rexbrx/mynt/server/entity/registry/AnimalRegistrar.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/neoforge/src/main/resources/mynt-neoforge.mixins.json" beforeDir="false" afterPath="$PROJECT_DIR$/neoforge/src/main/resources/mynt-neoforge.mixins.json" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -165,7 +217,7 @@
     "codeWithMe.voiceChat.enabledByDefault": "false",
     "git-widget-placeholder": "Dev/4.X",
     "kotlin-language-version-configured": "true",
-    "last_opened_file_path": "C:/Users/guilherme/IdeaProjects/mynt/neoforge/src/main/java/net/rexbrx/mynt/server/entity/geckolib",
+    "last_opened_file_path": "C:/Users/guilherme/IdeaProjects/mynt/neoforge/src/main/java/net/rexbrx/mynt/server/entity/registry",
     "nodejs_package_manager_path": "npm",
     "project.structure.last.edited": "Project",
     "project.structure.proportion": "0.0",
@@ -175,11 +227,11 @@
 }]]></component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
-      <recent name="C:\Users\guilherme\IdeaProjects\mynt\neoforge\src\main\java\net\rexbrx\mynt\server\entity\geckolib" />
-      <recent name="C:\Users\guilherme\IdeaProjects\mynt\neoforge\src\main\java\net\rexbrx\mynt\server\entity\pathing" />
-      <recent name="C:\Users\guilherme\IdeaProjects\mynt\neoforge\src\main\java\net\rexbrx\mynt\server\entity\data" />
-      <recent name="C:\Users\guilherme\IdeaProjects\mynt\neoforge\src\main\java\net\rexbrx\mynt\server\entity" />
-      <recent name="C:\Users\guilherme\IdeaProjects\mynt\neoforge\src\main\java\net\rexbrx\mynt\server\entity\core" />
+      <recent name="C:\Users\guilherme\IdeaProjects\mynt\neoforge\src\main\java\net\rexbrx\mynt\server\entity\registry" />
+      <recent name="C:\Users\guilherme\IdeaProjects\mynt\neoforge\src\main\java\net\rexbrx\mynt\server\entity\client" />
+      <recent name="C:\Users\guilherme\IdeaProjects\mynt\neoforge\src\main\java\net\rexbrx\mynt\morehitboxes" />
+      <recent name="C:\Users\guilherme\IdeaProjects\mynt\neoforge\src\main\java\net\rexbrx\mynt\mixins\hitbox" />
+      <recent name="C:\Users\guilherme\IdeaProjects\mynt\common\src\main\java\net\rexbrx\mynt\morehitboxes" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
       <recent name="C:\Users\guilherme\IdeaProjects\mynt\neoforge\src\main\resources\META-INF" />
@@ -189,7 +241,7 @@
       <recent name="C:\Users\guilherme\IdeaProjects\mynt\common\src\main\resources\assets\mynt\textures" />
     </key>
   </component>
-  <component name="RunManager" selected="Gradle.mynt [classes]">
+  <component name="RunManager" selected="Gradle.mynt [build]">
     <configuration name="mynt [build]" type="GradleRunConfiguration" factoryName="Gradle" temporary="true">
       <ExternalSystemSettings>
         <option name="executionName" />
@@ -340,14 +392,6 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1784954730231</updated>
-    </task>
-    <task id="LOCAL-00010" summary="back to &quot;athena&quot; &quot;modid&quot;">
-      <option name="closed" value="true" />
-      <created>1789346020175</created>
-      <option name="number" value="00010" />
-      <option name="presentableId" value="LOCAL-00010" />
-      <option name="project" value="LOCAL" />
-      <updated>1789346020175</updated>
     </task>
     <task id="LOCAL-00011" summary="fix athena shit pillar">
       <option name="closed" value="true" />
@@ -733,7 +777,15 @@
       <option name="project" value="LOCAL" />
       <updated>1798150652961</updated>
     </task>
-    <option name="localTasksCounter" value="59" />
+    <task id="LOCAL-00059" summary="moonlight3">
+      <option name="closed" value="true" />
+      <created>1798171770350</created>
+      <option name="number" value="00059" />
+      <option name="presentableId" value="LOCAL-00059" />
+      <option name="project" value="LOCAL" />
+      <updated>1798171770350</updated>
+    </task>
+    <option name="localTasksCounter" value="60" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -754,7 +806,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="aaaaab1" />
     <MESSAGE value="iplements geckolib 4.9.4" />
     <MESSAGE value="g6" />
     <MESSAGE value="g6gr" />
@@ -779,6 +830,7 @@
     <MESSAGE value="moonlight" />
     <MESSAGE value="moonlight1" />
     <MESSAGE value="moonlight2" />
-    <option name="LAST_COMMIT_MESSAGE" value="moonlight2" />
+    <MESSAGE value="moonlight3" />
+    <option name="LAST_COMMIT_MESSAGE" value="moonlight3" />
   </component>
 </project>

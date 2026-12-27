@@ -1,12 +1,12 @@
-package net.rexbrx.mynt.mixins.neoforge;
+package net.rexbrx.mynt.mixins.hitbox;
 
+import net.rexbrx.mynt.morehitboxes.api.MultiPart;
+import net.rexbrx.mynt.morehitboxes.api.MultiPartEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.entity.PartEntity;
-import net.rexbrx.mynt.morehitboxes.api.MultiPart;
-import net.rexbrx.mynt.morehitboxes.api.MultiPartEntity;
 import org.spongepowered.asm.mixin.Mixin;
 
 import java.util.List;

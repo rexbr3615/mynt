@@ -3,12 +3,14 @@ package net.rexbrx.mynt.morehitboxes.api;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.ApiStatus;
 
+import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.Optional;
 
 /**
  * The container responsible for creating and managing anchor positions. Each hitbox that has {@link HitboxData#isAnchor()}
  * set will be handled here
  */
+@ParametersAreNonnullByDefault
 public interface AnchorData {
 
     /**

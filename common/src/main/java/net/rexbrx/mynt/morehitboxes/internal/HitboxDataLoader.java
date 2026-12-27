@@ -1,5 +1,7 @@
 package net.rexbrx.mynt.morehitboxes.internal;
 
+import net.rexbrx.mynt.morehitboxes.MoreHitboxesMod;
+import net.rexbrx.mynt.morehitboxes.api.HitboxData;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.gson.*;
@@ -11,8 +13,6 @@ import net.minecraft.util.GsonHelper;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.phys.Vec3;
-import net.rexbrx.mynt.morehitboxes.MoreHitboxesMod;
-import net.rexbrx.mynt.morehitboxes.api.HitboxData;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 
@@ -104,20 +104,20 @@ public class HitboxDataLoader extends SimpleJsonResourceReloadListener {
      *
      * @param dataMap the new hitbox data
      */
-    public void replaceData(Map<ResourceLocation, List<HitboxData>> dataMap) {
+    public void replaceData(@NotNull Map<ResourceLocation, List<HitboxData>> dataMap) {
         MoreHitboxesMod.LOGGER.info("Replacing client hitbox data for {} entities", dataMap.size());
         hitboxData = ImmutableMap.copyOf(dataMap);
     }
 
-    public static List<HitboxData> readBuf(FriendlyByteBuf buf) {
+    public static List<HitboxData> readBuf(@NotNull FriendlyByteBuf buf) {
         return buf.readList(HitboxData::readBuf);
     }
 
-    public static void writeBuf(FriendlyByteBuf buf, List<HitboxData> hitboxes) {
+    public static void writeBuf(@NotNull FriendlyByteBuf buf, @NotNull List<HitboxData> hitboxes) {
         buf.writeCollection(hitboxes, HitboxData::writeBuf);
     }
 
-    public static void writeBuf(FriendlyByteBuf buf, Map<ResourceLocation, List<HitboxData>> hitboxData) {
+    public static void writeBuf(@NotNull FriendlyByteBuf buf, Map<ResourceLocation, List<HitboxData>> hitboxData) {
         buf.writeMap(hitboxData, (buffer, key) -> buf.writeResourceLocation(key), HitboxDataLoader::writeBuf);
     }
 }

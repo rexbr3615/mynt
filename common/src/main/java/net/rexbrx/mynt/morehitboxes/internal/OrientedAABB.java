@@ -116,4 +116,3 @@ public class OrientedAABB extends AABB {
         return axisX.scale(signX * hx).add(axisY.scale(signY * hy)).add(axisZ.scale(signZ * hz));
     }
 }
-

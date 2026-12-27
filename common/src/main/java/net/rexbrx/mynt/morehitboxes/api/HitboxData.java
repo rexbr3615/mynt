@@ -4,6 +4,9 @@ package net.rexbrx.mynt.morehitboxes.api;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.NotNull;
+
+import javax.annotation.ParametersAreNonnullByDefault;
 
 /**
  * Static information hitboxes loaded at resource reload.
@@ -24,6 +27,7 @@ import org.jetbrains.annotations.ApiStatus;
  * @param damageMultiplier the factor applied to all damage dealt to this part. {@code 1} is the default and
  *                         {@code 0} makes the part ignore all damage
  */
+@ParametersAreNonnullByDefault
 public record HitboxData(String name, Vec3 pos, float width, float height, String ref, boolean isAttackBox,
                          boolean isAnchor, float depth, boolean rotatable, Vec3 offset, String role,
                          float damageMultiplier) {
@@ -58,6 +62,7 @@ public record HitboxData(String name, Vec3 pos, float width, float height, Strin
     }
 
     @ApiStatus.Internal
+    @NotNull
     public static HitboxData readBuf(FriendlyByteBuf buf) {
         return new HitboxData(buf.readUtf(), new Vec3(buf.readDouble(), buf.readDouble(), buf.readDouble()), buf.readFloat(), buf.readFloat(), buf.readUtf(), buf.readBoolean(), buf.readBoolean(),
                 buf.readFloat(), buf.readBoolean(), new Vec3(buf.readDouble(), buf.readDouble(), buf.readDouble()), buf.readUtf(), buf.readFloat());

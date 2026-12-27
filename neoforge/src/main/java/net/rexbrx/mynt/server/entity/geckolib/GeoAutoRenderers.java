@@ -8,7 +8,7 @@ import net.rexbrx.mynt.server.entity.registry.AnimalEntry;
 
 /**
  * Registra sozinho um {@link GeoAnimalRenderer} para cada animal registrado pelo {@code AnimalRegistrar}
- * (chamado pela lib no evento de renderers; o mod consumidor NAO precisa assinar evento nenhum).
+ * (chamado por {@code AnimalRegistrarClient} no mod-bus do mod consumidor; ele NAO precisa assinar evento nenhum).
  * A chave de tudo e o id de registro do animal:
  * <pre>
  *   assets/&lt;ns&gt;/geometry/entity/&lt;path&gt;.geo.json
@@ -21,16 +21,14 @@ import net.rexbrx.mynt.server.entity.registry.AnimalEntry;
 public final class GeoAutoRenderers {
     private GeoAutoRenderers() {}
 
+    /** Registra o GeoAnimalRenderer de UM animal (chamado por AnimalRegistrarClient). */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public static void register(EntityRenderersEvent.RegisterRenderers event) {
-        for (AnimalEntry<?> entry : AnimalEntry.all()) {
-            if (!entry.autoRenderer()) continue;
-            ResourceLocation assetPath = entry.id();
-            float shadow = entry.shadowRadius();
-            EntityType type = entry.get();
-            EntityRendererProvider provider =
-                    ctx -> new GeoAnimalRenderer((EntityRendererProvider.Context) ctx, assetPath).withShadow(shadow);
-            event.registerEntityRenderer(type, provider);
-        }
+    public static void registerOne(EntityRenderersEvent.RegisterRenderers event, AnimalEntry<?> entry) {
+        ResourceLocation assetPath = entry.id();
+        float shadow = entry.shadowRadius();
+        EntityType type = entry.get();
+        EntityRendererProvider provider =
+                ctx -> new GeoAnimalRenderer((EntityRendererProvider.Context) ctx, assetPath).withShadow(shadow);
+        event.registerEntityRenderer(type, provider);
     }
 }

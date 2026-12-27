@@ -1,9 +1,9 @@
 package net.rexbrx.mynt.morehitboxes.platform;
 
+import net.rexbrx.mynt.morehitboxes.platform.services.IPlatformHelper;
 import com.google.auto.service.AutoService;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLLoader;
-import net.rexbrx.mynt.morehitboxes.platform.services.IPlatformHelper;
 import org.jetbrains.annotations.ApiStatus;
 
 @ApiStatus.Internal
@@ -12,7 +12,7 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
 
     @Override
     public String getPlatformName() {
-        return "Forge";
+        return "NeoForge";
     }
 
     @Override

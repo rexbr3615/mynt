@@ -17,14 +17,17 @@ import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
+import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.rexbrx.mynt.server.entity.client.AnimalRegistrarClient;
 import net.rexbrx.mynt.server.entity.core.AnimalBase;
 
 /**
@@ -86,6 +89,10 @@ public final class AnimalRegistrar {
         modBus.addListener(this::onAttributes);
         modBus.addListener(this::onSpawnPlacements);
         modBus.addListener(this::onCreativeTab);
+
+        if (FMLEnvironment.dist == Dist.CLIENT) {
+            AnimalRegistrarClient.register(modBus, entries);   // renderers dos animais deste registrar
+        }
     }
 
     // ------------------------------------------------------------ entradas

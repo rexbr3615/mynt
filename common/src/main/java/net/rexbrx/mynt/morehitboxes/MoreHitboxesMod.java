@@ -1,9 +1,9 @@
 package net.rexbrx.mynt.morehitboxes;
 
-import net.minecraft.server.packs.PackType;
 import net.rexbrx.mynt.MyntConstants;
 import net.rexbrx.mynt.morehitboxes.internal.HitboxDataLoader;
 import net.rexbrx.mynt.morehitboxes.platform.Services;
+import net.minecraft.server.packs.PackType;
 import org.jetbrains.annotations.ApiStatus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

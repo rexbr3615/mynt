@@ -4,12 +4,11 @@
   "package": "net.rexbrx.mynt.mixins",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
-    "neoforge.NeoForgeLevelMixin",
-    "neoforge.NeoForgeMobMixin"
+    "hitbox.NeoForgeLevelMixin",
+    "hitbox.NeoForgeMobMixin"
   ],
   "client": [
     "neoforge.ModelBakeryMixin",
-    "neoforge.AbstractClientPlayerMixin",
     "client.HumanoidArmorLayerMixin"
   ],
   "injectors": {

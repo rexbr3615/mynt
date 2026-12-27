@@ -1,13 +1,13 @@
-package net.rexbrx.mynt.mixins;
+package net.rexbrx.mynt.mixins.hitbox;
 
+import net.rexbrx.mynt.morehitboxes.api.MultiPart;
+import net.rexbrx.mynt.morehitboxes.api.MultiPartEntity;
 import com.llamalad7.mixinextras.injector.ModifyReceiver;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.rexbrx.mynt.morehitboxes.api.MultiPart;
-import net.rexbrx.mynt.morehitboxes.api.MultiPartEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
@@ -32,6 +32,7 @@ public abstract class PlayerMixin {
 
     /**
      * Replace the hurt call to the parent entity
+     * @see net.rexbrx.mynt.morehitboxes.api.MultiPartEntity#partHurt
      */
     @ModifyReceiver(method = "attack", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;hurt(Lnet/minecraft/world/damagesource/DamageSource;F)Z"))
     private Entity attackMultiPart(Entity target, DamageSource source, float amount, @Share("part") LocalRef<Entity> partRef) {

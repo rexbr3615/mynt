@@ -47,6 +47,7 @@ public final class AnimalEntryBuilder<T extends AnimalBase> {
     private SpawnPlacements.SpawnPredicate<T> spawnRules = AnimalSpawnRules::onGround;
     private boolean autoRenderer = true;
     private float shadow = -1F;
+    private AnimalRendererFactory customRenderer;
 
     AnimalEntryBuilder(AnimalRegistrar registrar, String name, EntityType.EntityFactory<T> factory) {
         this.registrar = registrar;
@@ -88,6 +89,12 @@ public final class AnimalEntryBuilder<T extends AnimalBase> {
      * Por padrao a lib registra um GeoAnimalRenderer usando o id de registro como chave de modelo/animacao/textura.
      */
     public AnimalEntryBuilder<T> noAutoRenderer()   { this.autoRenderer = false; return this; }
+    /**
+     * Renderer PROPRIO, registrado pela lib no bus do seu mod (sem @SubscribeEvent): ideal para o fork do GeckoLib
+     * ou renderers customizados. Ex.: {@code .renderer(ctx -> new MeuRenderer((EntityRendererProvider.Context) ctx))}.
+     * Tem prioridade sobre o renderer automatico.
+     */
+    public AnimalEntryBuilder<T> renderer(AnimalRendererFactory factory) { this.customRenderer = factory; return this; }
     /** Raio base da sombra do ADULTO (padrao: largura da hitbox / 2). */
     public AnimalEntryBuilder<T> shadow(float radius) { this.shadow = radius; return this; }
 
@@ -139,7 +146,7 @@ public final class AnimalEntryBuilder<T extends AnimalBase> {
         }
 
         AnimalEntry<T> entry = new AnimalEntry<>(id, type, egg, dna, dnaTint, remains, remainsColor,
-                attributes, placementType, heightmap, spawnRules, autoRenderer, shadow >= 0F ? shadow : width * 0.5F);
+                attributes, placementType, heightmap, spawnRules, autoRenderer, shadow >= 0F ? shadow : width * 0.5F, customRenderer);
         registrar.track(entry);
         return entry;
     }

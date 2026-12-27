@@ -5,6 +5,10 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import javax.annotation.ParametersAreNonnullByDefault;
 
 /**
  * This interface is implemented by forge's {@code PartEntity} and a custom equivalent on fabric. Instances of this can
@@ -12,21 +16,25 @@ import org.jetbrains.annotations.ApiStatus;
  *
  * @param <T> the type of the parent entity
  */
+@ParametersAreNonnullByDefault
 public interface MultiPart<T extends Mob & MultiPartEntity<T>> {
 
     /**
      * @return the name of the hitbox cube
      */
+    @NotNull
     String getPartName();
 
     /**
      * @return the entity this part belongs to
      */
+    @NotNull
     T getParent();
 
     /**
      * @return {@code this} but cast as an Entity
      */
+    @NotNull
     Entity getEntity();
 
     /**
@@ -34,6 +42,7 @@ public interface MultiPart<T extends Mob & MultiPartEntity<T>> {
      *
      * @return the initial local position defined in {@link HitboxData#pos()}
      */
+    @NotNull
     Vec3 getOffset();
 
     /**
@@ -69,6 +78,7 @@ public interface MultiPart<T extends Mob & MultiPartEntity<T>> {
 
     void setOverride(AnimationOverride animationOverride);
 
+    @Nullable
     AnimationOverride getOverride();
 
     @ApiStatus.Internal
@@ -99,4 +109,3 @@ public interface MultiPart<T extends Mob & MultiPartEntity<T>> {
         <T extends Mob & MultiPartEntity<T>> MultiPart<T> create(T parent, HitboxData hitboxData);
     }
 }
-

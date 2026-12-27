@@ -1,6 +1,7 @@
 package net.rexbrx.mynt.morehitboxes.api;
 
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 
@@ -19,9 +20,9 @@ import org.joml.Quaternionf;
  * @param rotation the world space orientation of the bone (including the rotation of all parent bones and the mob
  *                 itself) or {@code null} if the hitbox is not {@link HitboxData#rotatable()}
  */
-public record AnimationOverride(Vec3 localPos, float scaleW, float scaleH, @Nullable Quaternionf rotation) {
+public record AnimationOverride(@NotNull Vec3 localPos, float scaleW, float scaleH, @Nullable Quaternionf rotation) {
 
-    public AnimationOverride(Vec3 localPos, float scaleW, float scaleH) {
+    public AnimationOverride(@NotNull Vec3 localPos, float scaleW, float scaleH) {
         this(localPos, scaleW, scaleH, null);
     }
 }

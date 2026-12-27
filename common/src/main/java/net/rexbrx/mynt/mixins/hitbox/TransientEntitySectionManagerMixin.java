@@ -1,13 +1,13 @@
-package net.rexbrx.mynt.mixins;
+package net.rexbrx.mynt.mixins.hitbox;
 
+import net.rexbrx.mynt.morehitboxes.MoreHitboxesMod;
+import net.rexbrx.mynt.morehitboxes.api.MultiPart;
+import net.rexbrx.mynt.morehitboxes.api.MultiPartEntity;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.AbortableIterationConsumer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.entity.*;
 import net.minecraft.world.phys.AABB;
-import net.rexbrx.mynt.morehitboxes.MoreHitboxesMod;
-import net.rexbrx.mynt.morehitboxes.api.MultiPart;
-import net.rexbrx.mynt.morehitboxes.api.MultiPartEntity;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;

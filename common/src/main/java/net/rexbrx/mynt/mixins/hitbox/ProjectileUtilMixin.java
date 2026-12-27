@@ -1,11 +1,10 @@
-package net.rexbrx.mynt.mixins;
+package net.rexbrx.mynt.mixins.hitbox;
 
-
+import net.rexbrx.mynt.morehitboxes.internal.MultiPartEntityHitResult;
+import net.rexbrx.mynt.morehitboxes.internal.ProjectileUtilOverride;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.phys.EntityHitResult;
-import net.rexbrx.mynt.morehitboxes.internal.ProjectileUtilOverride;
-import net.rexbrx.mynt.morehitboxes.internal.MultiPartEntityHitResult;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 

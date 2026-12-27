@@ -16,14 +16,6 @@ import net.rexbrx.mynt.server.entity.registry.AnimalEntry;
 public final class AnimalLibClient {
     private AnimalLibClient() {}
 
-    /** Registra os renderers GeckoLib de todos os animais (so se o GeckoLib estiver presente). */
-    @SubscribeEvent
-    public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        if (ModList.get().isLoaded("geckolib")) {
-            GeoAutoRenderers.register(event);
-        }
-    }
-
     @SubscribeEvent
     public static void onItemColors(RegisterColorHandlersEvent.Item event) {
         for (AnimalEntry<?> entry : AnimalEntry.all()) {

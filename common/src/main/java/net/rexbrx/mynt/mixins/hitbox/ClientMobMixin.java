@@ -1,11 +1,11 @@
-package net.rexbrx.mynt.mixins;
+package net.rexbrx.mynt.mixins.hitbox;
 
+import net.rexbrx.mynt.morehitboxes.api.MultiPartEntity;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
-import net.rexbrx.mynt.morehitboxes.api.MultiPartEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -19,11 +19,9 @@ public abstract class ClientMobMixin extends LivingEntity {
     }
 
     @Inject(method = "aiStep", at = @At("RETURN"))
-    public void tickCustomParts(CallbackInfo ci) {
-        if (this instanceof MultiPartEntity<?> multiPartEntity) {
-            if (level() instanceof ClientLevel clientLevel) {
-                multiPartEntity.getEntityHitboxData().getAttackBoxData().clientTick(clientLevel);
-            }
+    private void tickCustomParts(CallbackInfo ci) {
+        if (this instanceof MultiPartEntity<?> multiPartEntity && level() instanceof ClientLevel clientLevel) {
+            multiPartEntity.getEntityHitboxData().getAttackBoxData().clientTick(clientLevel);
         }
     }
 }

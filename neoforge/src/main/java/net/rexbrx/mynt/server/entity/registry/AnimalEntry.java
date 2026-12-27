@@ -43,6 +43,7 @@ public final class AnimalEntry<T extends AnimalBase> implements Supplier<EntityT
     private final SpawnPlacements.SpawnPredicate<T> spawnRules;
     private final boolean autoRenderer;
     private final float shadowRadius;
+    @Nullable private final AnimalRendererFactory customRenderer;
 
     AnimalEntry(ResourceLocation id, DeferredHolder<EntityType<?>, EntityType<T>> type,
                 @Nullable DeferredItem<AnimalSpawnEggItem> spawnEgg,
@@ -50,7 +51,7 @@ public final class AnimalEntry<T extends AnimalBase> implements Supplier<EntityT
                 @Nullable DeferredItem<AnimalRemainsItem> remains, int remainsColor,
                 Supplier<AttributeSupplier> attributes, SpawnPlacementType placementType,
                 Heightmap.Types heightmap, SpawnPlacements.SpawnPredicate<T> spawnRules,
-                boolean autoRenderer, float shadowRadius) {
+                boolean autoRenderer, float shadowRadius, @Nullable AnimalRendererFactory customRenderer) {
         this.id = id;
         this.type = type;
         this.spawnEgg = spawnEgg;
@@ -64,6 +65,7 @@ public final class AnimalEntry<T extends AnimalBase> implements Supplier<EntityT
         this.spawnRules = spawnRules;
         this.autoRenderer = autoRenderer;
         this.shadowRadius = shadowRadius;
+        this.customRenderer = customRenderer;
         ALL.put(id, this);
     }
 
@@ -92,6 +94,8 @@ public final class AnimalEntry<T extends AnimalBase> implements Supplier<EntityT
 
     /** A lib registra o renderer GeckoLib deste animal sozinha? (padrao sim) */
     public boolean autoRenderer() { return autoRenderer; }
+    /** Fabrica de renderer definida com {@code .renderer(...)} (null = nenhuma). */
+    @Nullable public AnimalRendererFactory customRenderer() { return customRenderer; }
     /** Raio base da sombra (adulto). */
     public float shadowRadius() { return shadowRadius; }
 

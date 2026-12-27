@@ -4,7 +4,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.NotNull;
 
+import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.Map;
 
 /**
@@ -13,6 +15,7 @@ import java.util.Map;
  * <p>
  * For now this is entirely client side
  */
+@ParametersAreNonnullByDefault
 public interface AttackBoxData {
 
     @ApiStatus.Internal
@@ -44,7 +47,7 @@ public interface AttackBoxData {
     /**
      * Activates all attack boxes for a given duration
      * <p>
-     * If GeckoLib is enabled, call this function at the beginning of an attack with {@link net.rexbrx.mynt.geckolib3.core.builder.Animation#animationLength}
+     * If GeckoLib is enabled, call this function at the beginning of an attack with {@link software.bernie.geckolib3.core.builder.Animation#animationLength}
      * as the duration
      *
      * @param attackDuration for how long(in ticks) the attack should be active
@@ -55,6 +58,7 @@ public interface AttackBoxData {
     void clientTick(Level level);
 
     @ApiStatus.Internal
+    @NotNull
     Map<HitboxData, Vec3> getActiveBoxes();
 
     /**

@@ -1,12 +1,15 @@
 package net.rexbrx.mynt.morehitboxes.api;
 
+import net.rexbrx.mynt.morehitboxes.internal.EntityHitboxDataInternal;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
-import net.rexbrx.mynt.morehitboxes.internal.EntityHitboxDataInternal;
+
+import javax.annotation.ParametersAreNonnullByDefault;
 
 /**
  * @see MultiPartEntity
  */
+@ParametersAreNonnullByDefault
 public class EntityHitboxDataFactory {
     private EntityHitboxDataFactory() {
 

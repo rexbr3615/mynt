@@ -1,12 +1,12 @@
 package net.rexbrx.mynt.morehitboxes.network;
 
+import net.rexbrx.mynt.morehitboxes.MoreHitboxesMod;
+import net.rexbrx.mynt.morehitboxes.api.HitboxData;
+import net.rexbrx.mynt.morehitboxes.internal.HitboxDataLoader;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
-import net.rexbrx.mynt.morehitboxes.MoreHitboxesMod;
-import net.rexbrx.mynt.morehitboxes.api.HitboxData;
-import net.rexbrx.mynt.morehitboxes.internal.HitboxDataLoader;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 

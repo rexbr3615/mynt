@@ -1,12 +1,12 @@
-package net.rexbrx.mynt.mixins;
+package net.rexbrx.mynt.mixins.hitbox;
 
+import net.rexbrx.mynt.morehitboxes.api.MultiPart;
+import net.rexbrx.mynt.morehitboxes.api.MultiPartEntity;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalDoubleRef;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
-import net.rexbrx.mynt.morehitboxes.api.MultiPart;
-import net.rexbrx.mynt.morehitboxes.api.MultiPartEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -29,19 +29,19 @@ public abstract class EntityMixin {
     public abstract void setPos(double x, double y, double z);
 
     @Inject(method = "onSyncedDataUpdated(Lnet/minecraft/network/syncher/EntityDataAccessor;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;refreshDimensions()V"))
-    public void saveYPos(CallbackInfo ci, @Share("oldY") LocalDoubleRef oldY) {
+    private void saveYPos(CallbackInfo ci, @Share("oldY") LocalDoubleRef oldY) {
         oldY.set(getY());
     }
 
     @Inject(method = "onSyncedDataUpdated(Lnet/minecraft/network/syncher/EntityDataAccessor;)V", at = @At(value = "INVOKE", shift = At.Shift.AFTER, target = "Lnet/minecraft/world/entity/Entity;refreshDimensions()V"))
-    public void restoreYPos(CallbackInfo ci, @Share("oldY") LocalDoubleRef oldY) {
+    private void restoreYPos(CallbackInfo ci, @Share("oldY") LocalDoubleRef oldY) {
         if (this instanceof MultiPartEntity<?> multiPartEntity && multiPartEntity.getEntityHitboxData().fixPosOnRefresh()) {
             setPos(getX(), oldY.get(), getZ());
         }
     }
 
     @Inject(method = "refreshDimensions", at = @At("RETURN"))
-    public void refreshDimensionsForParts(CallbackInfo ci, @Share("oldY") LocalDoubleRef oldY) {
+    private void refreshDimensionsForParts(CallbackInfo ci, @Share("oldY") LocalDoubleRef oldY) {
         if (this instanceof MultiPartEntity<?> multiPartEntity) {
             for (MultiPart<?> part : multiPartEntity.getEntityHitboxData().getCustomParts()) {
                 part.getEntity().refreshDimensions();
@@ -50,7 +50,7 @@ public abstract class EntityMixin {
     }
 
     @ModifyReturnValue(method = "getBoundingBoxForCulling", at = @At("RETURN"))
-    public AABB changeCullBox(AABB original) {
+    private AABB changeCullBox(AABB original) {
         if (this instanceof MultiPartEntity<?> multiPartEntity && multiPartEntity.getEntityHitboxData() != null && multiPartEntity.getEntityHitboxData().hasCustomParts()) {
             return multiPartEntity.getEntityHitboxData().getCullingBounds();
         }
@@ -58,7 +58,7 @@ public abstract class EntityMixin {
     }
 
     @Inject(method = "setBoundingBox", at = @At("RETURN"))
-    public void updateBounds(AABB aABB, CallbackInfo ci) {
+    private void updateBounds(AABB aABB, CallbackInfo ci) {
         if (this instanceof MultiPartEntity<?> multiPartEntity && multiPartEntity.getEntityHitboxData() != null) {
             multiPartEntity.getEntityHitboxData().makeAttackBounds();
             multiPartEntity.getEntityHitboxData().makeBoundingBoxForCulling();
@@ -66,7 +66,7 @@ public abstract class EntityMixin {
     }
 
     @Inject(method = "setId", at = @At("RETURN"))
-    public void setPartIds(int id, CallbackInfo ci) {
+    private void setPartIds(int id, CallbackInfo ci) {
         if (this instanceof MultiPartEntity<?> multiPartEntity) {
             var list = multiPartEntity.getEntityHitboxData().getCustomParts();
             for (int i = 0; i < list.size(); i++) {
@@ -76,7 +76,7 @@ public abstract class EntityMixin {
     }
 
     @Inject(method = "remove", at = @At("RETURN"))
-    public void callRemoveCallback(Entity.RemovalReason removalReason, CallbackInfo ci) {
+    private void callRemoveCallback(Entity.RemovalReason removalReason, CallbackInfo ci) {
         if (this instanceof MultiPartEntity<?> multiPartEntity) {
             for (MultiPart<?> part : multiPartEntity.getEntityHitboxData().getCustomParts()) {
                 part.getEntity().remove(removalReason);

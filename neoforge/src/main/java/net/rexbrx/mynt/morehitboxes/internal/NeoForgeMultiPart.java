@@ -1,9 +1,13 @@
 package net.rexbrx.mynt.morehitboxes.internal;
 
+import net.rexbrx.mynt.morehitboxes.api.AnimationOverride;
+import net.rexbrx.mynt.morehitboxes.api.HitboxData;
+import net.rexbrx.mynt.morehitboxes.api.MultiPart;
+import net.rexbrx.mynt.morehitboxes.api.MultiPartEntity;
 import com.google.auto.service.AutoService;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.util.Mth;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -15,15 +19,11 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.entity.PartEntity;
-import net.rexbrx.mynt.morehitboxes.api.AnimationOverride;
-import net.rexbrx.mynt.morehitboxes.api.HitboxData;
-import net.rexbrx.mynt.morehitboxes.api.MultiPart;
-import net.rexbrx.mynt.morehitboxes.api.MultiPartEntity;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
 
 @ApiStatus.Internal
 public class NeoForgeMultiPart<T extends Mob & MultiPartEntity<T>> extends PartEntity<T> implements MultiPart<T> {
@@ -38,7 +38,7 @@ public class NeoForgeMultiPart<T extends Mob & MultiPartEntity<T>> extends PartE
     @Nullable
     private AnimationOverride animationOverride;
 
-    public NeoForgeMultiPart(T parent, HitboxData hitboxData) {
+    public NeoForgeMultiPart(@NotNull T parent, @NotNull HitboxData hitboxData) {
         super(parent);
         this.size = EntityDimensions.scalable(hitboxData.width(), hitboxData.height());
         this.offset = hitboxData.pos();
@@ -102,22 +102,22 @@ public class NeoForgeMultiPart<T extends Mob & MultiPartEntity<T>> extends PartE
     }
 
     @Override
-    public String getPartName() {
+    public @NotNull String getPartName() {
         return partName;
     }
 
     @Override
-    public Entity getEntity() {
+    public @NotNull Entity getEntity() {
         return this;
     }
 
     @Override
-    public Vec3 getOffset() {
+    public @NotNull Vec3 getOffset() {
         return offset;
     }
 
     @Override
-    public void setOverride(AnimationOverride newOverride) {
+    public void setOverride(@NotNull AnimationOverride newOverride) {
         if (oriented) {
             //The oriented box is rebuilt from the override in makeBoundingBox() so no dimension refresh is needed
             animationOverride = newOverride;
@@ -132,7 +132,7 @@ public class NeoForgeMultiPart<T extends Mob & MultiPartEntity<T>> extends PartE
     }
 
     @Override
-    public AnimationOverride getOverride() {
+    public @Nullable AnimationOverride getOverride() {
         return animationOverride;
     }
 
@@ -227,10 +227,10 @@ public class NeoForgeMultiPart<T extends Mob & MultiPartEntity<T>> extends PartE
 
     @ApiStatus.Internal
     @AutoService(MultiPart.Factory.class)
-    public static class ForgeMultiPartFactory implements MultiPart.Factory {
+    public static class NeoForgeMultiPartFactory implements MultiPart.Factory {
 
         @Override
-        public <T extends Mob & MultiPartEntity<T>> MultiPart<T> create(T parent, HitboxData hitboxData) {
+        public <T extends Mob & MultiPartEntity<T>> MultiPart<T> create(@NotNull T parent, @NotNull HitboxData hitboxData) {
             return new NeoForgeMultiPart<>(parent, hitboxData);
         }
     }

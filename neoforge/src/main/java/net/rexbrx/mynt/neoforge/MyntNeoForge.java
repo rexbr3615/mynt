@@ -49,6 +49,7 @@ public final class MyntNeoForge {
             NeoForge.EVENT_BUS.addListener(GeckoLibEvents::incrementCurrentRenderTick);
         }
         modEventBus.addListener(NetworkRegistry::init);
+        NeoForge.EVENT_BUS.addListener(NetworkRegistry::onDatapackSync);
     }
 
 }

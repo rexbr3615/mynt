@@ -1,22 +1,23 @@
-package net.rexbrx.mynt.mixins;
+package net.rexbrx.mynt.mixins.hitbox;
 
-import net.minecraft.world.entity.Entity;
 import net.rexbrx.mynt.morehitboxes.api.MultiPart;
 import net.rexbrx.mynt.morehitboxes.api.MultiPartEntity;
+import net.minecraft.world.entity.Mob;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(Entity.class)
-public abstract class ClientEntityMixin {
+@Mixin(Mob.class)
+public abstract class MobMixin {
 
-    @Inject(method = "onClientRemoval", at = @At("RETURN"))
-    public void removePartsOnClientRemoval(CallbackInfo ci) {
+    @Inject(method = "aiStep", at = @At("RETURN"))
+    private void tickCustomParts(CallbackInfo ci) {
         if (this instanceof MultiPartEntity<?> multiPartEntity) {
             for (MultiPart<?> part : multiPartEntity.getEntityHitboxData().getCustomParts()) {
-                part.getEntity().remove(Entity.RemovalReason.DISCARDED);
+                part.updatePosition();
             }
+            multiPartEntity.getEntityHitboxData().getAnchorData().updatePositions();
         }
     }
 }

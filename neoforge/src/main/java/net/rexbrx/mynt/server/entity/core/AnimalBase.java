@@ -70,6 +70,7 @@ import net.rexbrx.mynt.server.entity.pathing.*;
 import net.rexbrx.mynt.resources.MyntIdentifier;
 import net.rexbrx.mynt.server.entity.registry.AnimalEntry;
 import net.rexbrx.mynt.server.entity.registry.AnimalLibTags;
+import net.rexbrx.mynt.server.entity.core.AnimalSpec.Mobility;
 
 /**
  * Base abstrata para animais.
@@ -124,12 +125,13 @@ public abstract class AnimalBase extends Animal {
         super(type, level);
         AnimalSpec spec = getSpec();
         spec.maluses().forEach(this::setPathfindingMalus);
-        if (spec.mobility() == AnimalSpec.Mobility.SEMI_AQUATIC) {      // semi-aquatico nao evita a agua (salvo malus explicito)
+        if (spec.mobility() == Mobility.SEMI_AQUATIC) {      // semi-aquatico nao evita a agua (salvo malus explicito)
             if (!spec.maluses().containsKey(PathType.WATER)) setPathfindingMalus(PathType.WATER, 0.0F);
             if (!spec.maluses().containsKey(PathType.WATER_BORDER)) setPathfindingMalus(PathType.WATER_BORDER, 0.0F);
         }
         this.moveControl = createMoveControl(spec);
         this.lookControl = createLookControl(spec);
+        if (spec.mobility() == Mobility.FLYING) setNoGravity(true);   // paira desde o spawn (o FlyingMoveControl so liga ao mover)
         setPersistenceRequired();                             // animais da lib NUNCA despawnam
     }
 
@@ -470,7 +472,7 @@ public abstract class AnimalBase extends Animal {
 
     /** Idem: sobrescreva para um LookControl proprio. */
     protected LookControl createLookControl(AnimalSpec spec) {
-        if (spec.mobility() == AnimalSpec.Mobility.WATER) return new SmoothSwimmingLookControl(this, 10);
+        if (spec.mobility() == Mobility.WATER) return new SmoothSwimmingLookControl(this, 10);
         return spec.rotation().custom() ? new AnimalLookControl(this) : new LookControl(this);
     }
 
@@ -515,8 +517,8 @@ public abstract class AnimalBase extends Animal {
 
     @Override
     public void travel(Vec3 input) {
-        AnimalSpec.Mobility m = getSpec().mobility();
-        if ((m == AnimalSpec.Mobility.WATER || m == AnimalSpec.Mobility.AMPHIBIOUS) && isEffectiveAi() && isInWater()) {
+        Mobility m = getSpec().mobility();
+        if ((m == Mobility.WATER || m == Mobility.AMPHIBIOUS) && isEffectiveAi() && isInWater()) {
             moveRelative(getSpeed(), input);
             move(MoverType.SELF, getDeltaMovement());
             setDeltaMovement(getDeltaMovement().scale(0.9D));
@@ -539,8 +541,8 @@ public abstract class AnimalBase extends Animal {
 
     /** True para espécies que respiram debaixo d'água (WATER e AMPHIBIOUS). */
     public boolean breathesUnderwater() {
-        AnimalSpec.Mobility m = getSpec().mobility();
-        return m == AnimalSpec.Mobility.WATER || m == AnimalSpec.Mobility.AMPHIBIOUS;
+        Mobility m = getSpec().mobility();
+        return m == Mobility.WATER || m == Mobility.AMPHIBIOUS;
     }
 
     // canBreatheUnderwater() é deprecated no NeoForge: o gancho atual é canDrownInFluidType.
@@ -554,19 +556,19 @@ public abstract class AnimalBase extends Animal {
 
     @Override
     public boolean isPushedByFluid() {
-        return getSpec().mobility() != AnimalSpec.Mobility.WATER && super.isPushedByFluid();
+        return getSpec().mobility() != Mobility.WATER && super.isPushedByFluid();
     }
 
     @Override
     public boolean causeFallDamage(float distance, float multiplier, DamageSource source) {
-        return getSpec().mobility() != AnimalSpec.Mobility.FLYING && super.causeFallDamage(distance, multiplier, source);
+        return getSpec().mobility() != Mobility.FLYING && super.causeFallDamage(distance, multiplier, source);
     }
 
     @Override
     public void baseTick() {
         int previousAir = getAirSupply();
         super.baseTick();
-        if (getSpec().mobility() == AnimalSpec.Mobility.WATER && !isNoAi() && !isCarcass()) {
+        if (getSpec().mobility() == Mobility.WATER && !isNoAi() && !isCarcass()) {
             handleAquaticAir(previousAir);
         }
     }
@@ -598,8 +600,8 @@ public abstract class AnimalBase extends Animal {
     @Override
     protected void registerGoals() {
         AnimalSpec spec = getSpec();
-        if (spec.mobility() == AnimalSpec.Mobility.GROUND || spec.mobility() == AnimalSpec.Mobility.CLIMBER
-                || spec.mobility() == AnimalSpec.Mobility.SEMI_AQUATIC) {
+        if (spec.mobility() == Mobility.GROUND || spec.mobility() == Mobility.CLIMBER
+                || spec.mobility() == Mobility.SEMI_AQUATIC) {
             goalSelector.addGoal(0, new FloatGoal(this));
         }
         goalSelector.addGoal(0, new AnimalSitGoal(this));
@@ -981,6 +983,7 @@ public abstract class AnimalBase extends Animal {
         setFleeing(false);
         setAnimalSitting(false);
         setEating(false);
+        setNoGravity(false);                                  // voador morto CAI no chao
         resetLove();
 
         carcassAge = 0;

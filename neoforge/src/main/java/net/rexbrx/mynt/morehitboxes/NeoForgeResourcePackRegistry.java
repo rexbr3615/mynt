@@ -15,8 +15,8 @@ import java.util.List;
 
 @ApiStatus.Internal
 @EventBusSubscriber(modid = MoreHitboxesMod.MOD_ID)
-@AutoService(ResourcePackRegistry.class)
-public class NeoForgeResourcePackRegistry implements ResourcePackRegistry {
+@AutoService(net.rexbrx.mynt.morehitboxes.ResourcePackRegistry.class)
+public class NeoForgeResourcePackRegistry implements net.rexbrx.mynt.morehitboxes.ResourcePackRegistry {
     private static final List<PreparableReloadListener> serverDataReloadListeners = Lists.newArrayList();
 
     @Override

@@ -1,5 +1,10 @@
-package net.rexbrx.mynt.mixins;
+package net.rexbrx.mynt.mixins.hitbox;
 
+import net.rexbrx.mynt.morehitboxes.api.EntityHitboxData;
+import net.rexbrx.mynt.morehitboxes.api.HitboxData;
+import net.rexbrx.mynt.morehitboxes.api.MultiPart;
+import net.rexbrx.mynt.morehitboxes.api.MultiPartEntity;
+import net.rexbrx.mynt.morehitboxes.internal.OrientedAABB;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
@@ -11,11 +16,6 @@ import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.rexbrx.mynt.morehitboxes.api.EntityHitboxData;
-import net.rexbrx.mynt.morehitboxes.api.HitboxData;
-import net.rexbrx.mynt.morehitboxes.api.MultiPart;
-import net.rexbrx.mynt.morehitboxes.api.MultiPartEntity;
-import net.rexbrx.mynt.morehitboxes.internal.OrientedAABB;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -104,4 +104,3 @@ public abstract class EntityRenderDispatcherMixin {
         }
     }
 }
-
