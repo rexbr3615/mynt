@@ -16,9 +16,8 @@ import net.rexbrx.mynt.server.entity.data.*;
 import javax.annotation.Nullable;
 
 /**
- * Descricao ESTATICA de uma especie (comportamento, dieta, mobilidade, genetica).
- * Deve ser guardada num {@code static final} da sua entidade e devolvida por {@link AnimalBase#getSpec()}
- * (o construtor do Mob ja precisa dela para criar navegacao e goals).
+ * Descricao ESTATICA de uma especie. Guarde num {@code static final} e devolva em {@link AnimalBase#getSpec()}
+ * (o construtor do Mob ja precisa dela para criar navegacao, goals e dados sincronizados).
  */
 public final class AnimalSpec {
     /**
@@ -68,6 +67,8 @@ public final class AnimalSpec {
     private final float territoryRadius;
     private final float weight;
     private final WeightUnit weightUnit;
+    private final BlinkSpec blink;
+    private final ProceduralSpec procedural;
     @Nullable
     private final GrowthSpec growth;
     private final float finalSize;
@@ -113,6 +114,8 @@ public final class AnimalSpec {
         this.territoryRadius = b.territoryRadius;
         this.weight = b.weight;
         this.weightUnit = b.weightUnit;
+        this.blink = b.blink;
+        this.procedural = b.procedural;
         this.growth = b.growth;
         this.finalSize = b.finalSize;
         this.ageStages = b.ageStages;
@@ -178,6 +181,16 @@ public final class AnimalSpec {
     /** Peso adulto na unidade {@link #weightUnit()} (0 = nao definido). So exibicao. */
     public float weight()                           { return weight; }
     public WeightUnit weightUnit()                  { return weightUnit; }
+    /** Piscada do osso de olho (padrao: osso "eye", a cada 6 s). */
+    public BlinkSpec blink()                        { return blink; }
+    /** Cauda procedural + inclinacao do corpo (cliente). */
+    public ProceduralSpec procedural()              { return procedural; }
+    /** Inclinacao do corpo ligada? (automatico: WATER, AMPHIBIOUS e FLYING; ou {@code .bodyPitch(...)}). */
+    public boolean bodyPitchEnabled() {
+        Boolean explicit = procedural.bodyPitch();
+        if (explicit != null) return explicit;
+        return mobility == Mobility.WATER || mobility == Mobility.AMPHIBIOUS || mobility == Mobility.FLYING;
+    }
     /** null = sem crescimento por tamanho (usa a idade vanilla). */
     @Nullable
     public GrowthSpec growth()                      { return growth; }
@@ -228,6 +241,8 @@ public final class AnimalSpec {
         private float territoryRadius = 12F;
         private float weight = 0F;
         private WeightUnit weightUnit = WeightUnit.KILOGRAMS;
+        private BlinkSpec blink = BlinkSpec.defaults();
+        private ProceduralSpec procedural = ProceduralSpec.defaults();
         private GrowthSpec growth = null;
         private float finalSize = 1.0F;
         private AgeStageSpec ageStages = AgeStageSpec.defaults();
@@ -338,6 +353,22 @@ public final class AnimalSpec {
         }
         /** Atalho em quilos. */
         public Builder weight(float kilograms)       { return weight(kilograms, WeightUnit.KILOGRAMS); }
+
+        // ---- visual (GeckoLib) ----
+
+        /** Piscar o osso "eye" (padrao ligado; modelos sem o osso sao ignorados). */
+        public Builder blink(boolean enabled)        { this.blink = enabled ? BlinkSpec.defaults() : BlinkSpec.disabled(); return this; }
+        /** Osso e intervalo (segundos) da piscada. */
+        public Builder blink(String bone, float intervalSeconds) { this.blink = new BlinkSpec(true, bone, intervalSeconds); return this; }
+
+        /** Configuracao completa da animacao procedural. */
+        public Builder procedural(ProceduralSpec p)  { this.procedural = p; return this; }
+        /** Cauda procedural: ossos da base para a ponta. Ex.: {@code .tailBones("tail1", "tail2", "tail3")}. */
+        public Builder tailBones(String... names)    { this.procedural = procedural.withTailBones(names); return this; }
+        /** Cauda procedural numerada: {@code .tailBones("tail", 16)} = tail1..tail16. */
+        public Builder tailBones(String prefix, int count) { this.procedural = procedural.withNumberedTail(prefix, count); return this; }
+        /** Forca ligar/desligar a inclinacao do corpo (padrao: automatico por mobilidade). */
+        public Builder bodyPitch(boolean value)      { this.procedural = procedural.withBodyPitch(value); return this; }
 
         /**
          * Tamanho final (escala do modelo no render; padrao 1.0). Ex.: {@code .finalSize(1.3F)}.

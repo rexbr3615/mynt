@@ -77,7 +77,7 @@ import net.rexbrx.mynt.server.entity.core.AnimalSpec.Mobility;
  *
  * <p>Entrega: sexo, variantes, genetica individual, heranca, "casa", sono por ciclo (dia/noite/crepusculo),
  * fome sincronizada, condicoes (bitmask sincronizado), personalidade, pureza de DNA, dieta, carcaca
- * (o animal cai no chao e apodrece / e comido) e navegacao/controle conforme {@link AnimalSpec.Mobility}.
+ * (o animal cai no chao e apodrece / e comido) e navegacao/controle conforme {@link Mobility}.
  *
  * <p>Subclasse minima: construtor + {@link #getSpec()} devolvendo um {@code static final}.
  */
@@ -117,6 +117,7 @@ public abstract class AnimalBase extends Animal {
     private float carcassMeat;
     private int carcassClientTicks;
     private int appliedOverrides = -1;
+    @Nullable private ProceduralTurn procedural;
     private float appliedGrowthProgress = -1F;
     private int adultTicks;
     private final List<TimedModifier> timedModifiers = new ArrayList<>();
@@ -776,6 +777,44 @@ public abstract class AnimalBase extends Animal {
         return (int) AnimalAttributeHelper.value(this, AnimalLibAttributes.WANDER_RADIUS, 16.0D);
     }
 
+    // ================================================================== visual procedural (cliente)
+
+    /** Tem algo procedural para ticar? (cauda com ossos ou inclinacao do corpo) */
+    public boolean hasProceduralVisuals() {
+        AnimalSpec spec = getSpec();
+        return spec.procedural().hasTail() || spec.bodyPitchEnabled();
+    }
+
+    /** Estado procedural deste animal (so no cliente; null antes do 1o tick ou se nao houver). */
+    @Nullable
+    public ProceduralTurn getProcedural() { return procedural; }
+
+    /**
+     * Inclinacao-alvo do corpo em graus (positivo = olhando para baixo): so enquanto nada (dentro d'agua) ou voa
+     * (fora do chao); 0 dormindo/carcaca. Usa o xRot que o MoveControl (SmoothSwimming/Flying) ja escreve.
+     */
+    public float getProceduralBodyXRot() {
+        AnimalSpec spec = getSpec();
+        if (!spec.bodyPitchEnabled() || isCarcass() || isAnimalAsleep()) return 0.0F;
+        boolean active = spec.mobility() == Mobility.FLYING ? !onGround() : isInWater();
+        float max = spec.procedural().maxBodyPitch();
+        return active ? Mth.clamp(getXRot(), -max, max) : 0.0F;
+    }
+
+    /**
+     * Esta se movendo, para fins de ANIMACAO? Compara a posicao com a do tick anterior (limiar baixo), entao filhotes
+     * lentos tambem andam (o isMoving() do GeckoLib exige walkAnimation.speed &gt; 0.15, que filhotes nao alcancam).
+     * Voando/nadando conta o movimento vertical tambem.
+     */
+    public boolean isMovingVisually() {
+        if (isCarcass()) return false;
+        double dx = getX() - xo;
+        double dy = getY() - yo;
+        double dz = getZ() - zo;
+        boolean vertical = getSpec().mobility() == Mobility.FLYING || getSpec().mobility() == Mobility.WATER || isInWater();
+        return dx * dx + dz * dz + (vertical ? dy * dy : 0.0D) > 2.5E-7D;
+    }
+
     // ================================================================== comportamentos basicos
 
     /** HUNTER: o alvo e presa? (tag animallib:prey, adulto, outra especie, e com fome suficiente). */
@@ -850,6 +889,10 @@ public abstract class AnimalBase extends Animal {
         super.tick();
         if (level().isClientSide) {
             if (isCarcass() && carcassClientTicks < CARCASS_FALL_TICKS) carcassClientTicks++;
+            if (hasProceduralVisuals()) {
+                if (procedural == null) procedural = new ProceduralTurn(this, getSpec().procedural());
+                procedural.tick();
+            }
             return;
         }
         if (appliedOverrides != AnimalAttributeOverrides.version()) {

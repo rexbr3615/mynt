@@ -9,7 +9,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.rexbrx.mynt.server.entity.core.AnimalBase;
-import net.rexbrx.mynt.server.entity.core.AnimalSpec;
+import net.rexbrx.mynt.server.entity.core.AnimalSpec.Mobility;
 import net.rexbrx.mynt.geckolib.animatable.GeoEntity;
 import net.rexbrx.mynt.geckolib.animatable.instance.AnimatableInstanceCache;
 import net.rexbrx.mynt.geckolib.animation.*;
@@ -18,13 +18,16 @@ import net.rexbrx.mynt.geckolib.util.GeckoLibUtil;
 import javax.annotation.Nullable;
 
 /**
- * {@link AnimalBase} + GeckoLib. Registra dois controladores prontos:
- * <ul>
- *   <li>{@code locomotion}: dormir > nadar > voar > correr (fugindo) > andar > idle;</li>
- *   <li>{@code action}: animacao "attack" disparada em {@code doHurtTarget} (ou {@link #triggerAttack()}).</li>
- * </ul>
- * Sobrescreva {@link #animations()} para trocar nomes e {@link #registerControllers} (chamando super)
- * para adicionar controladores.
+ * {@link AnimalBase} + GeckoLib (oficial). Controladores (ordem = prioridade; os ultimos sobrescrevem os primeiros):
+ * <ol>
+ *   <li>{@code locomotion}: idle / walk / run (fugindo) / swim / swim_hover / fly / fly_hover;</li>
+ *   <li>{@code posture}: carcass &gt; sleep &gt; sit &gt; eat, cada uma com {@code _in} e {@code _out} opcionais
+ *       (a saida termina antes da proxima postura/locomocao comecar);</li>
+ *   <li>{@code idle_extra}: sorteia um dos idle additives (aleatory, scratch, sniff) enquanto esta parado;</li>
+ *   <li>{@code action}: attack (automatico em doHurtTarget) e roar ({@link #triggerRoar()}).</li>
+ * </ol>
+ * Estados vem de AnimalBase: {@code isAnimalAsleep/isAnimalSitting/isEating/isCarcass/isFleeing}.
+ * Sobrescreva {@link #animations()} para trocar nomes e {@link #registerControllers} (chamando super) para somar.
  *
  * <p>IMPORTANTE: so carregue esta classe se o GeckoLib estiver presente.
  */
@@ -73,6 +76,19 @@ public abstract class GeoAnimalBase extends AnimalBase implements GeoEntity {
     /** Ticks de mistura (transitionTick) entre animacoes nos controladores locomotion/posture/idle_extra. Padrao 11. */
     protected int transitionTicks() { return 11; }
 
+    /**
+     * Transicao (ticks) ao ENTRAR numa animacao: cada animacao tem a sua, padrao 11. Aplicada com
+     * {@code AnimationController#transitionLength(int)} no momento da troca (o GeckoLib nao tem transicao por animacao,
+     * so por controlador); o valor de construcao dos controladores ({@link #transitionTicks()}) continua o mesmo.
+     * Sobrescreva para mudar por nome (ex.: {@code name.endsWith(".attack") ? 2 : 11}).
+     */
+    protected int animationTransitionLength(String animationName) { return 11; }
+
+    private PlayState play(AnimationState<GeoAnimalBase> state, String animationName, RawAnimation raw) {
+        state.getController().transitionLength(animationTransitionLength(animationName));
+        return state.setAndContinue(raw);
+    }
+
     /** Mistura do controlador de acoes (attack/roar). Padrao 0: o golpe nao pode ser "diluido". */
     protected int actionTransitionTicks() { return 0; }
 
@@ -102,8 +118,8 @@ public abstract class GeoAnimalBase extends AnimalBase implements GeoEntity {
 
     protected PlayState locomotion(AnimationState<GeoAnimalBase> state) {
         GeoAnimalAnimations a = anims();
-        boolean moving = state.isMoving();
-        boolean airborne = getSpec().mobility() == AnimalSpec.Mobility.FLYING && !onGround();
+        boolean moving = isMovingVisually();      // nao o state.isMoving(): filhotes lentos nao o alcancam
+        boolean airborne = getSpec().mobility() == Mobility.FLYING && !onGround();
 
         String name;
         if (airborne) {
@@ -117,7 +133,8 @@ public abstract class GeoAnimalBase extends AnimalBase implements GeoEntity {
         } else {
             name = null;
         }
-        return state.setAndContinue(loop(GeoAnimalAnimations.has(name) ? name : a.idle()));
+        String chosen = GeoAnimalAnimations.has(name) ? name : a.idle();
+        return play(state, chosen, loop(chosen));
     }
 
     // ------------------------------------------------------------------ posturas
@@ -179,7 +196,7 @@ public abstract class GeoAnimalBase extends AnimalBase implements GeoEntity {
         if (want == shownPose) {
             String loop = loopOf(want);
             if (want == PosePhase.NONE || !GeoAnimalAnimations.has(loop)) return PlayState.STOP;
-            return state.setAndContinue(loop(loop));
+            return play(state, loop, loop(loop));
         }
 
         String out = outOf(shownPose);                 // saindo da postura atual
@@ -187,7 +204,7 @@ public abstract class GeoAnimalBase extends AnimalBase implements GeoEntity {
             shownPose = PosePhase.NONE;
             transitioning = true;
             transitionStartTick = tickCount;
-            return state.setAndContinue(RawAnimation.begin().then(out, Animation.LoopType.PLAY_ONCE));
+            return play(state, out, RawAnimation.begin().then(out, Animation.LoopType.PLAY_ONCE));
         }
 
         shownPose = want;                              // entrando na nova postura
@@ -195,9 +212,9 @@ public abstract class GeoAnimalBase extends AnimalBase implements GeoEntity {
         if (want == PosePhase.NONE || !GeoAnimalAnimations.has(loop)) return PlayState.STOP;
         String in = inOf(want);
         if (GeoAnimalAnimations.has(in)) {
-            return state.setAndContinue(RawAnimation.begin().then(in, Animation.LoopType.PLAY_ONCE).thenLoop(loop));
+            return play(state, in, RawAnimation.begin().then(in, Animation.LoopType.PLAY_ONCE).thenLoop(loop));
         }
-        return state.setAndContinue(loop(loop));
+        return play(state, loop, loop(loop));
     }
 
     // ------------------------------------------------------------------ idle additives
@@ -206,7 +223,7 @@ public abstract class GeoAnimalBase extends AnimalBase implements GeoEntity {
         List<String> extras = anims().idleAdditives();
         if (extras.isEmpty()) return PlayState.STOP;
 
-        boolean calm = !state.isMoving() && shownPose == PosePhase.NONE && !transitioning && !isFleeing()
+        boolean calm = !isMovingVisually() && shownPose == PosePhase.NONE && !transitioning && !isFleeing()
                 && onGround() && !isInWaterOrBubble() && !isCarcass();
 
         if (additivePlaying != null) {
@@ -226,7 +243,7 @@ public abstract class GeoAnimalBase extends AnimalBase implements GeoEntity {
         String pick = extras.get(getRandom().nextInt(extras.size()));
         additivePlaying = pick;
         additiveStartTick = tickCount;
-        return state.setAndContinue(RawAnimation.begin().then(pick, Animation.LoopType.PLAY_ONCE));
+        return play(state, pick, RawAnimation.begin().then(pick, Animation.LoopType.PLAY_ONCE));
     }
 
     // ------------------------------------------------------------------ acoes
